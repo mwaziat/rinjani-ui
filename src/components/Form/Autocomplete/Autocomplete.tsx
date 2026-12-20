@@ -198,6 +198,24 @@ export const Autocomplete = ({
       return
     }
 
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        event.stopImmediatePropagation()
+        closeDropdown()
+      }
+    }
+
+    document.addEventListener('keydown', handleEscape, true)
+    return () => document.removeEventListener('keydown', handleEscape, true)
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
     const update = () => setPortalPos(computePortalPos())
 
     const frameId = window.requestAnimationFrame(() => {
@@ -352,6 +370,7 @@ export const Autocomplete = ({
                   onKeyDown={(event) => {
                     if (event.key === 'Escape') {
                       event.preventDefault()
+                      event.stopPropagation()
                       closeDropdown()
                     }
 
@@ -374,7 +393,7 @@ export const Autocomplete = ({
               </div>
             </div>
 
-            <div ref={optionsRef} className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
+            <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
               {filteredOptions.map((option) => (
                 <div
                   key={option.value}

@@ -87,6 +87,9 @@ export interface RinjaniMessages {
   }
   dropzone: {
     noFileSelected: string
+    acceptedFormats: string
+    maxSize: string
+    maxFiles: string
   }
   alert: {
     close: string

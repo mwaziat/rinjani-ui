@@ -224,6 +224,15 @@ export const AutocompleteMultiple = ({
       return
     }
 
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        event.stopImmediatePropagation()
+        closeDropdown()
+      }
+    }
+
     const update = () => setPortalPos(computePortalPos())
 
     const frameId = window.requestAnimationFrame(() => {
@@ -231,11 +240,13 @@ export const AutocompleteMultiple = ({
       searchInputRef.current?.focus()
     })
 
+    document.addEventListener('keydown', handleEscape, true)
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
 
     return () => {
       window.cancelAnimationFrame(frameId)
+      document.removeEventListener('keydown', handleEscape, true)
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
@@ -390,6 +401,7 @@ export const AutocompleteMultiple = ({
                 onKeyDown={(event) => {
                   if (event.key === 'Escape') {
                     event.preventDefault()
+                    event.stopPropagation()
                     closeDropdown()
                   }
 
@@ -412,7 +424,7 @@ export const AutocompleteMultiple = ({
             </div>
           </div>
 
-          <div ref={optionsRef} className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
             {filteredOptions.map((option) => {
               const isSelected = selectedKeys.includes(toOptionKey(option.value))
 

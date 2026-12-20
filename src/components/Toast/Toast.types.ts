@@ -19,6 +19,15 @@ export type ToastPlacement =
   | 'top-full' 
   | 'bottom-full'
 
+export interface ToastControls {
+  isPaused: boolean
+  progress: number
+  pause: () => void
+  resume: () => void
+  togglePause: () => void
+  close: () => void
+}
+
 /**
  * Configuration options provided when invoking a toast imperatively.
  */
@@ -26,7 +35,9 @@ export interface ToastOptions {
   /** The main heading text. */
   title?: string
   /** Detailed content or description. */
-  message: ReactNode
+  message?: ReactNode
+  /** Custom content or render callback receiving toast controls. */
+  children?: ReactNode | ((controls: ToastControls) => ReactNode)
   /** Contextual type determining icons and colors. @default "default" */
   type?: ToastType
   /** 
@@ -35,6 +46,16 @@ export interface ToastOptions {
    * @default 3000 
    */
   duration?: number
+  /** Pause the auto-close timer while hovered or touched. @default true */
+  pauseOnHover?: boolean
+  /** Hide the built-in progress bar. @default false */
+  hideProgressBar?: boolean
+  /** Show, hide, or customize the close button. @default true */
+  closeButton?: boolean | ReactNode | ((controls: ToastControls) => ReactNode)
+  /** Custom action element or render callback receiving pause/close controls. */
+  actions?: ReactNode | ((controls: ToastControls) => ReactNode)
+  /** Additional CSS classes for the toast card. */
+  className?: string
   /** Where the toast will appear on the screen. @default "bottom-right" */
   placement?: ToastPlacement
   /** Custom icon to override the default type-based icon. */

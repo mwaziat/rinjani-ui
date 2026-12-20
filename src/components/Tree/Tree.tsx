@@ -384,11 +384,11 @@ export const Tree = ({
   )
 
   return (
-    <div className={`flex flex-col w-full gap-4 ${className}`}>
+    <div className={`@container flex flex-col w-full gap-4 ${className}`}>
       {renderHeader ? (
         renderHeader({ title: resolvedTitle, description: resolvedDescription, color, size, variant, showRootAction, rootActionLabel: resolvedRootActionLabel, onAddRoot })
       ) : (
-        <div className={`flex items-center justify-between rounded-xl p-4 ${resolveVariantClass(variant)}`}>
+        <div className={`flex flex-col items-start @lg:flex-row @lg:items-center justify-between gap-3 rounded-xl p-4 ${resolveVariantClass(variant)}`}>
           <div className="flex flex-col">
             <h2 className={`${titleClassBySize[size]} font-semibold uppercase tracking-tight text-neutral-900`}>{resolvedTitle}</h2>
             <p className="text-[10px] font-normal uppercase tracking-widest text-neutral-500 mt-1">{resolvedDescription}</p>
@@ -398,6 +398,7 @@ export const Tree = ({
             <Button
               size={size === 'xs' ? 'sm' : size === 'xl' ? 'lg' : (size as 'sm' | 'md' | 'lg')}
               color={color}
+              className="shrink-0 whitespace-nowrap"
               leftIcon={<PlusIcon size={16} />}
               onClick={onAddRoot}
             >
@@ -412,43 +413,45 @@ export const Tree = ({
         role="tree"
         aria-label={resolvedTitle}
         onKeyDown={handleKeyDown}
-        className={`rounded-xl p-2 outline-none ${resolveVariantClass(variant)}`}
+        className={`rounded-xl p-2 outline-none overflow-x-auto ${resolveVariantClass(variant)}`}
       >
-        {effectiveData.length > 0 ? (
-          effectiveData.map((node, index) => (
-            <TreeNodeItem
-              key={node.id}
-              node={node}
-              level={0}
-              pathIndexes={getNextPathIndexes([], index)}
-              color={color}
-              size={size}
-              variant={variant}
-              activeNodeId={activeNodeId}
-              focusedNodeId={focusableId}
-              onFocusNode={setFocusedNodeId}
-              onNodeClick={onNodeClick}
-              expandedKeys={expandedSet}
-              onToggleExpand={handleToggleExpand}
-              onRetryLoad={handleRetryLoad}
-              actionsOnHover={actionsOnHover}
-              renderNodeLabel={renderNodeLabel}
-              renderNodeRight={renderNodeRight}
-              draggable={draggable}
-              onDragStartNode={handleDragStartNode}
-              onDragEndNode={handleDragEndNode}
-              onDragEnterNode={handleDragEnterNode}
-              onDropOnNode={handleDropOnNode}
-              dragTargetNodeId={dragTargetNodeId}
-              maxIndentLevel={maxIndentLevel}
-              deepLevelNumbering={deepLevelNumbering}
-              nodeActions={nodeActions}
-              siblingsHaveChildren={rootHasToggles}
-            />
-          ))
-        ) : (
-          <div className="p-8 text-center text-[10px] font-normal uppercase tracking-widest text-neutral-400">{resolvedEmptyText}</div>
-        )}
+        <div className="min-w-full w-max @lg:w-full">
+          {effectiveData.length > 0 ? (
+            effectiveData.map((node, index) => (
+              <TreeNodeItem
+                key={node.id}
+                node={node}
+                level={0}
+                pathIndexes={getNextPathIndexes([], index)}
+                color={color}
+                size={size}
+                variant={variant}
+                activeNodeId={activeNodeId}
+                focusedNodeId={focusableId}
+                onFocusNode={setFocusedNodeId}
+                onNodeClick={onNodeClick}
+                expandedKeys={expandedSet}
+                onToggleExpand={handleToggleExpand}
+                onRetryLoad={handleRetryLoad}
+                actionsOnHover={actionsOnHover}
+                renderNodeLabel={renderNodeLabel}
+                renderNodeRight={renderNodeRight}
+                draggable={draggable}
+                onDragStartNode={handleDragStartNode}
+                onDragEndNode={handleDragEndNode}
+                onDragEnterNode={handleDragEnterNode}
+                onDropOnNode={handleDropOnNode}
+                dragTargetNodeId={dragTargetNodeId}
+                maxIndentLevel={maxIndentLevel}
+                deepLevelNumbering={deepLevelNumbering}
+                nodeActions={nodeActions}
+                siblingsHaveChildren={rootHasToggles}
+              />
+            ))
+          ) : (
+            <div className="p-8 text-center text-[10px] font-normal uppercase tracking-widest text-neutral-400">{resolvedEmptyText}</div>
+          )}
+        </div>
       </div>
     </div>
   )

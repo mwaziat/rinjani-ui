@@ -2,7 +2,8 @@ import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { ToastContainer } from './ToastContainer'
 import { Toast } from './Toast'
-import { Button } from '../Button'
+import { Button, IconButton } from '../Button'
+import { PauseIcon, PlayIcon } from '../Icons/action'
 
 const meta: Meta = {
   title: 'Components/Feedback/Toast',
@@ -174,4 +175,103 @@ export const Playground: Story = {
       </Button>
     )
   }
+}
+
+export const CustomLayoutsAndControls: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      <Button
+        variant="soft"
+        color="primary"
+        onClick={() =>
+          Toast.info({
+            title: 'Message Archived',
+            message: 'Click Pause to hold the timer (pauseOnHover: false).',
+            duration: 5000,
+            pauseOnHover: false,
+            actions: ({ isPaused, togglePause, close }) => (
+              <>
+                <IconButton
+                  size="xxs"
+                  variant="soft"
+                  color="primary"
+                  icon={isPaused ? <PlayIcon size={12} /> : <PauseIcon size={12} />}
+                  title={isPaused ? 'Resume' : 'Pause'}
+                  onClick={togglePause}
+                />
+                <Button size="xxs" variant="text" color="neutral" onClick={close}>
+                  Dismiss
+                </Button>
+              </>
+            ),
+          })
+        }
+      >
+        Pause / Resume Controls
+      </Button>
+
+      <Button
+        variant="outlined"
+        color="secondary"
+        onClick={() =>
+          Toast.show({
+            duration: 5000,
+            closeButton: false,
+            hideProgressBar: true,
+            children: ({ close }) => (
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h4 className="text-sm font-semibold text-neutral-900">Email Received</h4>
+                  <p className="text-xs text-neutral-500">You received a new email from somebody.</p>
+                </div>
+                <div className="flex flex-col gap-1 border-l border-neutral-100 pl-3">
+                  <button type="button" onClick={close} className="text-xs font-semibold text-primary-600 hover:underline">
+                    Reply
+                  </button>
+                  <button type="button" onClick={close} className="text-xs text-neutral-500 hover:underline">
+                    Ignore
+                  </button>
+                </div>
+              </div>
+            ),
+          })
+        }
+      >
+        Split Reply / Ignore (No Close)
+      </Button>
+
+      <Button
+        variant="filled"
+        color="neutral"
+        onClick={() =>
+          Toast.show({
+            duration: 0,
+            hideProgressBar: true,
+            children: ({ close }) => (
+              <form
+                className="space-y-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  close()
+                }}
+              >
+                <h4 className="text-sm font-semibold text-neutral-900">Feedback</h4>
+                <p className="text-xs text-neutral-500">Your feedback is valuable</p>
+                <textarea
+                  rows={2}
+                  placeholder="Write your feedback..."
+                  className="w-full rounded-md border border-neutral-300 p-2 text-xs outline-none focus:border-primary-500"
+                />
+                <Button type="submit" size="xs" variant="filled" color="neutral" className="w-full">
+                  Submit Feedback
+                </Button>
+              </form>
+            ),
+          })
+        }
+      >
+        Form Inside Toast
+      </Button>
+    </div>
+  ),
 }

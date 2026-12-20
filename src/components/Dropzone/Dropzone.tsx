@@ -155,9 +155,9 @@ export const Dropzone: React.FC<DropzoneProps> = ({
       : `${borderStyle} ${dropzoneVariantClasses[variant][color]} ${variant === 'soft' ? activeColor.text : 'text-neutral-900'}`
   const isGridActive = layout === 'grid' && values.length > 0
   const constraintsText = [
-    acceptText ? `Accepted formats: ${acceptText}` : null,
-    maxSize ? `Max size: ${maxSize}MB` : null,
-    multiple && maxFiles ? `Max files: ${maxFiles}` : null,
+    acceptText ? `${messages.dropzone.acceptedFormats}: ${acceptText}` : null,
+    maxSize ? `${messages.dropzone.maxSize}: ${maxSize}MB` : null,
+    multiple && maxFiles ? `${messages.dropzone.maxFiles}: ${maxFiles}` : null,
   ].filter(Boolean).join(' • ')
 
   if (isGridActive) {

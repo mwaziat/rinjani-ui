@@ -120,11 +120,22 @@ export const Select = ({
 
   useEffect(() => {
     if (!isOpen) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+        setIsFocused(false)
+        setIsOpen(false)
+      }
+    }
     const update = () => setPortalPos(computePortalPos())
     update()
+    document.addEventListener('keydown', handleEscape, true)
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
     return () => {
+      document.removeEventListener('keydown', handleEscape, true)
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
@@ -228,7 +239,7 @@ export const Select = ({
           } as CSSProperties}
           className="overflow-hidden rounded-lg border-1.5 border-neutral-100 bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200"
         >
-          <div ref={optionsRef} className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
             {options.map((option) => (
               <div
                 key={option.value}

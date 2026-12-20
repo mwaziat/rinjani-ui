@@ -154,3 +154,70 @@ export const LazyLoading: Story = {
   },
   render: (args) => <LazyLoadingDemo {...args} />,
 }
+
+const deepHierarchyData: TreeNodeData[] = [
+  {
+    id: 'l1',
+    label: 'Zone A - Fast Moving Storage',
+    children: [
+      {
+        id: 'l2',
+        label: 'Rack A01 - Main Aisle',
+        children: [
+          {
+            id: 'l3',
+            label: 'Shelf A01-01 - Upper Tier',
+            children: [
+              {
+                id: 'l4',
+                label: 'Bin A01-01-01 - Electronics',
+                children: [
+                  {
+                    id: 'l5',
+                    label: 'Tray A01-01-01-A - Sensors',
+                    children: [
+                      {
+                        id: 'l6',
+                        label: 'Slot A01-01-01-A-01 - Microcontrollers',
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]
+
+export const DeepMobileResponsive: Story = {
+  render: () => (
+    <div className="space-y-6">
+      <div className="max-w-93.75">
+        <Tree
+          title="Storage Hierarchy (6 Levels)"
+          description="Actions stack below labels on mobile with compact indentation and horizontal scroll."
+          data={deepHierarchyData}
+          variant="lined"
+          size="sm"
+          defaultExpanded
+          expandedKeys={['l1', 'l2', 'l3', 'l4', 'l5']}
+          onAddRoot={() => {}}
+          renderNodeRight={(node) => (
+            <span className="text-[11px] text-neutral-400">
+              {Array.isArray(node.children) ? `${node.children.length} sub` : '0 sub'}
+            </span>
+          )}
+          actions={{
+            addChild: { onClick: () => {} },
+            edit: { onClick: () => {} },
+            delete: { onClick: () => {} },
+            detail: { onClick: () => {} },
+          }}
+        />
+      </div>
+    </div>
+  ),
+}

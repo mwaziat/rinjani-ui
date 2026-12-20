@@ -77,13 +77,13 @@ export const Lightbox: React.FC<LightboxProps> = ({
   }
 
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
+    if (!open) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
     return () => {
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
     }
   }, [open])
 
@@ -104,7 +104,12 @@ export const Lightbox: React.FC<LightboxProps> = ({
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (!open) return
-      if (e.key === 'Escape') close()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+        close()
+      }
       if (e.key === 'ArrowRight') handleNext()
       if (e.key === 'ArrowLeft') handlePrev()
     },
@@ -112,9 +117,10 @@ export const Lightbox: React.FC<LightboxProps> = ({
   )
 
   useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [handleKeyDown])
+    if (!open) return
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
+  }, [open, handleKeyDown])
 
   useEffect(() => {
     if (!open || !isPlaying || isDragging || scale > 1) return
