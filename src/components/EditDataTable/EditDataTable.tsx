@@ -12,6 +12,7 @@ import { getLeafColumns } from './EditDataTable.utils'
 import { getSortKey, sortRows, toggleSortState } from '../TableSorting'
 import type { SortState } from '../TableSorting'
 import { useRinjaniLocale } from '../../i18n'
+import { useTableLayout } from '../../hooks/useTableLayout'
 
 export function EditDataTable<T>({
   data,
@@ -27,6 +28,7 @@ export function EditDataTable<T>({
   loadingVariant = 'spinner',
   scrolled = false,
   maxHeight,
+  resizable = false,
   className = '',
   rowKey,
   emptyDisplay,
@@ -162,6 +164,14 @@ export function EditDataTable<T>({
   }
 
   const totalColumnsCount = leafColumns.length + (actionColumn ? 1 : 0) + (rowSelection ? 1 : 0)
+  const {
+    headerRefs,
+    selectionHeaderRef,
+    actionHeaderRef,
+    columnWidths,
+    stickyOffsets,
+    startResize,
+  } = useTableLayout(leafColumns.map((col) => col.sticky))
 
   const activeEditRows = tableData.filter(r => r.action.mode === 'edit' || r.action.mode === 'new')
 
@@ -252,11 +262,19 @@ export function EditDataTable<T>({
         <table className={`w-full text-left border-collapse`}>
           <EditTableHeader
             columns={columns}
+            leafColumns={leafColumns}
             {...(rowSelection ? { rowSelection } : {})}
             {...(actionColumn ? { actionColumn } : {})}
             color={color}
             scrolled={isStickyHeader}
             isScrolledX={isScrolledX}
+            resizable={resizable}
+            columnWidths={columnWidths}
+            stickyOffsets={stickyOffsets}
+            headerRefs={headerRefs}
+            selectionHeaderRef={selectionHeaderRef}
+            actionHeaderRef={actionHeaderRef}
+            onResizeStart={startResize}
             currentPadding={currentPadding}
             headerBorderClass={headerBorderClass}
             cellBorderClass={cellBorderClass}
@@ -362,11 +380,21 @@ export function EditDataTable<T>({
                           renderedCell = col.cell ? col.cell(rowState.edited, globalRowIndex) : (cellValue as React.ReactNode)
                         }
 
+                        const colWidth = columnWidths[colIndex] ?? col.width
+                        const stickyStyle: React.CSSProperties = col.sticky === 'left'
+                          ? { left: stickyOffsets.left[colIndex] ?? 0 }
+                          : col.sticky === 'right'
+                            ? { right: stickyOffsets.right[colIndex] ?? 0 }
+                            : {}
+                        const stickyClass = col.sticky
+                          ? `sticky z-10 bg-inherit ${col.sticky === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${col.sticky === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                          : ''
+
                         return (
                           <td
                             key={colIndex}
-                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
-                            style={{ width: col.width, minWidth: col.width, maxWidth: col.width }}
+                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
+                            style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
                           >
                             {renderedCell}
                           </td>

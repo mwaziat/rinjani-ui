@@ -555,3 +555,83 @@ export const StickyHeader: Story = {
     />
   ),
 }
+
+export const StickyAndResizableColumns: Story = {
+  render: () => {
+    const wideColumns: EditColumnDef<UserData>[] = [
+      {
+        header: 'No.',
+        width: '64px',
+        align: 'center',
+        sticky: 'left',
+        resizable: false,
+        cell: (_, index) => <span className="text-neutral-500 font-medium">{index + 1}</span>,
+      },
+      {
+        header: 'Full Name',
+        accessorKey: 'name',
+        width: '220px',
+        sticky: 'left',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Department',
+        accessorKey: 'department',
+        width: '200px',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Email',
+        accessorKey: 'email',
+        width: '260px',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Role',
+        accessorKey: 'role',
+        width: '180px',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Admin', label: 'Admin' },
+          { value: 'Editor', label: 'Editor' },
+          { value: 'Viewer', label: 'Viewer' },
+        ],
+      },
+      {
+        header: 'Status',
+        accessorKey: 'status',
+        width: '160px',
+        align: 'center',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Active', label: 'Active' },
+          { value: 'Inactive', label: 'Inactive' },
+          { value: 'Pending', label: 'Pending' },
+        ],
+      },
+    ]
+
+    return (
+      <div className="max-w-3xl">
+        <TableWrapper
+          columns={wideColumns}
+          variant="bordered"
+          resizable
+          scrolled
+          maxHeight={360}
+          toolbar={{
+            title: 'Sticky & Resizable Editable Columns',
+            description: 'Drag column header edges to resize; No. and Full Name stay pinned left.',
+            showSearch: true,
+            showAdd: true,
+          }}
+        />
+      </div>
+    )
+  },
+}

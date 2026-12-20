@@ -761,3 +761,60 @@ export const StickyHeader: Story = {
     />
   ),
 }
+
+export const StickyAndResizableColumns: Story = {
+  render: () => {
+    const wideColumns: ColumnDef<UserData>[] = [
+      {
+        header: 'No.',
+        width: '64px',
+        align: 'center',
+        sticky: 'left',
+        resizable: false,
+        cell: (_, index) => <span className="text-neutral-500 font-medium">{index + 1}</span>,
+      },
+      {
+        header: 'User Profile',
+        accessorKey: 'name',
+        width: '240px',
+        sticky: 'left',
+        sortable: true,
+        cell: (row: UserData) => (
+          <div>
+            <div className="font-semibold text-neutral-900">{row.name}</div>
+            <div className="text-xs text-neutral-500">{row.email}</div>
+          </div>
+        ),
+      },
+      { header: 'Department', accessorKey: 'department', width: '200px' },
+      { header: 'Role', accessorKey: 'role', width: '180px' },
+      { header: 'Email', accessorKey: 'email', width: '260px' },
+      { header: 'Status', accessorKey: 'status', width: '160px', align: 'center' },
+    ]
+
+    return (
+      <div className="max-w-3xl">
+        <DataTable<UserData>
+          data={mockData.slice(0, 10)}
+          columns={wideColumns}
+          rowKey={(row) => row.id}
+          variant="bordered"
+          resizable
+          scrolled
+          maxHeight={360}
+          toolbar={{
+            title: 'Sticky & Resizable Columns',
+            description: 'Drag column header edges to resize; No. and User Profile stay pinned left.',
+            showSearch: true,
+          }}
+          actionColumn={{
+            type: 'inline',
+            onDetail: () => {},
+            onEdit: () => {},
+            onDelete: () => {},
+          }}
+        />
+      </div>
+    )
+  },
+}

@@ -55,6 +55,8 @@ export interface EditColumnDef<T> {
   /** Optional value used by local sorting when it differs from accessorKey. */
   sortValue?: (row: T) => unknown
   align?: 'left' | 'center' | 'right'
+  sticky?: 'left' | 'right'
+  resizable?: boolean
   columns?: EditColumnDef<T>[]
   editable?: boolean
   options?: { label: string; value: string | number }[]
@@ -154,6 +156,7 @@ export interface EditDataTableProps<T> {
   loadingVariant?: 'spinner' | 'skeleton'
   scrolled?: boolean
   maxHeight?: string | number
+  resizable?: boolean
   className?: string
   rowKey: (row: T) => string
   emptyDisplay?: React.ReactNode
@@ -168,11 +171,19 @@ export interface EditHeaderCell<T> {
 
 export interface EditTableHeaderProps<T> {
   columns: EditColumnDef<T>[]
+  leafColumns: EditColumnDef<T>[]
   rowSelection?: EditRowSelectionConfig
   actionColumn?: EditActionColumnConfig<T>
   color: string
   scrolled: boolean
   isScrolledX: boolean
+  resizable?: boolean
+  columnWidths: Record<number, number>
+  stickyOffsets: { left: Record<number, number>; right: Record<number, number> }
+  headerRefs: React.MutableRefObject<Array<HTMLTableCellElement | null>>
+  selectionHeaderRef: React.MutableRefObject<HTMLTableCellElement | null>
+  actionHeaderRef: React.MutableRefObject<HTMLTableCellElement | null>
+  onResizeStart: (colIndex: number, event: React.MouseEvent<HTMLSpanElement>) => void
   currentPadding: string
   headerBorderClass: string
   cellBorderClass: string

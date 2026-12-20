@@ -23,6 +23,8 @@ export interface ColumnDef<T> {
   /** Optional value used by local sorting when it differs from accessorKey. */
   sortValue?: (row: T) => unknown
   align?: 'left' | 'center' | 'right'
+  sticky?: 'left' | 'right'
+  resizable?: boolean
   columns?: ColumnDef<T>[]
 }
 
@@ -107,6 +109,7 @@ export interface DataTableProps<T> {
   loadingVariant?: 'spinner' | 'skeleton'
   scrolled?: boolean
   maxHeight?: string | number
+  resizable?: boolean
   className?: string
   rowKey?: (row: T) => string | number
   emptyDisplay?: React.ReactNode
