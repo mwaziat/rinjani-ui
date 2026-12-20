@@ -182,7 +182,7 @@ export function EditDataTable<T>({
   const isStickyHeader = Boolean(scrolled || maxHeight !== undefined)
   const resolvedMaxHeight = maxHeight !== undefined
     ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight)
-    : (scrolled ? '500px' : undefined)
+    : undefined
 
   return (
     <div className={containerClasses}>
@@ -256,7 +256,7 @@ export function EditDataTable<T>({
 
       <div
         ref={tableContainerRef}
-        className={`w-full overflow-x-auto ${isStickyHeader ? 'overflow-y-auto' : ''}`}
+        className={`w-full overflow-x-auto ${resolvedMaxHeight ? 'overflow-y-auto' : ''}`}
         style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className={`w-full text-left border-collapse`}>

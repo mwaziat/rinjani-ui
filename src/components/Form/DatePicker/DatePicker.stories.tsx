@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { DatePicker, DateRangeCalendar, DateRangePicker } from './index'
-import type { DatePickerProps } from './DatePicker.types'
+import type { DatePickerProps, DateRangePickerProps } from './DatePicker.types'
 import type { FormColor, FormSize, FormVariant } from '../types'
 
 const meta: Meta<typeof DatePicker> = {
@@ -33,10 +33,10 @@ const DatePickerDemo: React.FC<DatePickerProps<Date>> = (props): React.ReactNode
   return <DatePicker {...props} value={value} onChange={setValue} />
 }
 
-const DateRangePickerDemo: React.FC = (): React.ReactNode => {
-  const [value, setValue] = useState<[Date | null, Date | null]>([null, null])
+const DateRangePickerDemo: React.FC<DateRangePickerProps<Date>> = (props): React.ReactNode => {
+  const [value, setValue] = useState<[Date | null, Date | null]>(props.value ?? [null, null])
 
-  return <DateRangePicker label="Travel dates" value={value} onChange={setValue} isClearable />
+  return <DateRangePicker label="Travel dates" isClearable {...props} value={value} onChange={setValue} />
 }
 
 const DateRangeCalendarDemo: React.FC = (): React.ReactNode => {
@@ -92,4 +92,14 @@ export const Showcase: Story = {
 
 export const Playground: Story = {
   render: () => <DatePickerDemo label="Playground date" color="primary" variant="outlined" size="md" isClearable />,
+}
+
+export const DateRangeRightAligned: Story = {
+  render: () => (
+    <div className="flex justify-end rounded-xl border border-neutral-200 bg-white p-6 min-h-100 items-start">
+      <div className="w-72">
+        <DateRangePickerDemo label="Right-aligned range" isClearable />
+      </div>
+    </div>
+  ),
 }

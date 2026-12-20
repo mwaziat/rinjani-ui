@@ -8,7 +8,7 @@ import type { DateAdapter, DateRangePickerProps } from './DatePicker.types'
 import { NativeDateAdapter } from './NativeDateAdapter'
 import { DateRangeCalendar } from './DateRangeCalendar'
 import { colorMap, lineActive, textSizeMap, labelSizeMap, floatingActiveSizeMap, sizeMap, radiusMap, datePickerPopoverClasses, datePickerPopoverStyle, iconSizeMap, clearIconSizeMap } from './DatePicker.styles'
-import { DEFAULT_DATE_PICKER_VIEWS, getDatePickerFormat, getDatePickerPopoverPosition } from './DatePicker.utils'
+import { DEFAULT_DATE_PICKER_VIEWS, computeDatePickerPopoverPosition, getDatePickerFormat, type DatePickerPopoverPosition } from './DatePicker.utils'
 
 const nativeDateAdapter = new NativeDateAdapter()
 
@@ -58,7 +58,7 @@ export function DateRangePicker<T = Date>({
   const [isFocused, setIsFocused] = useState(false)
   const [uncontrolledValue, setUncontrolledValue] = useState<[T | null, T | null]>([null, null])
   const [draftValue, setDraftValue] = useState<[T | null, T | null]>([null, null])
-  const [popoverPosition, setPopoverPosition] = useState<ReturnType<typeof getDatePickerPopoverPosition> | null>(null)
+  const [popoverPosition, setPopoverPosition] = useState<DatePickerPopoverPosition>({ top: 0, left: 0, isPositioned: false })
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -70,16 +70,10 @@ export function DateRangePicker<T = Date>({
   const hasValue = currentValue[0] !== null || currentValue[1] !== null
   const isFloating = floating && (isFocused || isOpen || hasValue)
 
-  const updatePopoverPosition = (): void => {
-    if (triggerRef.current !== null) {
-      setPopoverPosition(getDatePickerPopoverPosition(triggerRef.current.getBoundingClientRect(), Math.min(580, window.innerWidth - 16)))
-    }
-  }
-
   const closePicker = useCallback((): void => {
     setIsOpen(false)
     setIsFocused(false)
-    setPopoverPosition(null)
+    setPopoverPosition({ top: 0, left: 0, isPositioned: false })
     setDraftValue(currentValue)
   }, [currentValue])
 
@@ -88,7 +82,7 @@ export function DateRangePicker<T = Date>({
       return
     }
     setDraftValue(currentValue)
-    updatePopoverPosition()
+    setPopoverPosition({ top: 0, left: 0, isPositioned: false })
     setIsFocused(true)
     setIsOpen(true)
   }
@@ -125,13 +119,20 @@ export function DateRangePicker<T = Date>({
         closePicker()
       }
     }
-    window.addEventListener('resize', updatePopoverPosition)
-    window.addEventListener('scroll', updatePopoverPosition, true)
+    const updatePosition = (): void => {
+      if (triggerRef.current !== null && popoverRef.current !== null) {
+        setPopoverPosition(computeDatePickerPopoverPosition(triggerRef.current, popoverRef.current))
+      }
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('resize', updatePopoverPosition)
-      window.removeEventListener('scroll', updatePopoverPosition, true)
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
@@ -187,8 +188,21 @@ export function DateRangePicker<T = Date>({
         </div>
       </div>
       {error !== undefined && <div className="mt-1.5 flex items-center gap-1.5 pl-1 text-[10px] font-semibold uppercase tracking-wider text-danger-500" role="alert"><AlertCircleIcon size={12} aria-hidden="true" />{error}</div>}
-      {isHydrated && isOpen && popoverPosition !== null && createPortal(
-        <div ref={popoverRef} role="dialog" aria-modal="false" className={`${datePickerPopoverClasses} w-fit`} style={{ position: 'fixed', ...datePickerPopoverStyle, ...popoverPosition }}>
+      {isHydrated && isOpen && createPortal(
+        <div
+          ref={popoverRef}
+          role="dialog"
+          aria-modal="false"
+          className={`${datePickerPopoverClasses} w-fit max-w-[calc(100vw-16px)] max-h-[85dvh] overflow-y-auto`}
+          style={{
+            position: 'fixed',
+            ...datePickerPopoverStyle,
+            top: popoverPosition.top,
+            left: popoverPosition.left,
+            visibility: popoverPosition.isPositioned ? 'visible' : 'hidden',
+            pointerEvents: popoverPosition.isPositioned ? 'auto' : 'none',
+          }}
+        >
           <DateRangeCalendar value={draftValue} onChange={handleCalendarChange} adapter={adapter} color={color} views={views} {...(minDate === undefined ? {} : { minDate })} {...(maxDate === undefined ? {} : { maxDate })} />
         </div>,
         document.body,

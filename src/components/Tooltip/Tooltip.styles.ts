@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { TooltipColor, TooltipPlacement, TooltipSize, TooltipVariant } from './Tooltip.types'
 
-export const baseTooltipStyles = "fixed z-[160] whitespace-nowrap font-medium transition-opacity duration-200 animate-in fade-in zoom-in-95"
+export const baseTooltipStyles = "fixed whitespace-nowrap font-medium transition-opacity duration-200 animate-in fade-in zoom-in-95"
 
 export const maxWidths = {
   sm: '200px',

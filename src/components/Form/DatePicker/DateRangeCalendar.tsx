@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../../Icons'
 import type { DateAdapter, DateRangeCalendarProps } from './DatePicker.types'
 import { NativeDateAdapter } from './NativeDateAdapter'
@@ -35,20 +35,15 @@ export function DateRangeCalendar<T = Date>({
   contained = false,
   views = DEFAULT_DATE_PICKER_VIEWS,
 }: DateRangeCalendarProps<T>): React.ReactNode {
-  const [viewDate, setViewDate] = useState<T | null>(() => getAdapterDate(adapter, value[0]))
+  const [viewDate, setViewDate] = useState<T | null>(() => {
+    const initial = getAdapterDate(adapter, value[0])
+    return initial ? adapter.startOfMonth(initial) : null
+  })
   const [activeIndex, setActiveIndex] = useState<0 | 1>(value[0] === null || value[1] !== null ? 0 : 1)
   const [hoverDate, setHoverDate] = useState<T | null>(null)
-  const [isMobile, setIsMobile] = useState(false)
   const activeColor = colorMap[color]
   const startDate = value[0]
   const endDate = value[1]
-
-  useEffect(() => {
-    const checkMobile = (): void => setIsMobile(window.innerWidth < 768)
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   const handleDateSelect = (nextDate: T): void => {
     setHoverDate(null)
@@ -80,9 +75,9 @@ export function DateRangeCalendar<T = Date>({
     return (
       <>
         <div className="mb-4 flex items-center justify-between px-2">
-          {offset === 0 || isMobile ? <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous month"><ChevronLeftIcon size={18} /></button> : <span className="w-7" />}
+          {offset === 0 ? <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous month"><ChevronLeftIcon size={18} /></button> : <span className="w-7" />}
           <span className="text-sm font-semibold text-neutral-800">{adapter.format(month, 'MMM YYYY')}</span>
-          {offset === 1 || isMobile ? <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next month"><ChevronRightIcon size={18} /></button> : <span className="w-7" />}
+          {offset === 1 ? <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next month"><ChevronRightIcon size={18} /></button> : <span className="w-7" />}
         </div>
         <div className="mb-2 grid grid-cols-7 gap-1 text-center">
           {adapter.getWeekdaysShort().map((weekday) => <div key={weekday} className="text-[10px] font-semibold uppercase text-neutral-400">{weekday}</div>)}
@@ -177,9 +172,9 @@ export function DateRangeCalendar<T = Date>({
     return (
       <>
         <div className="mb-4 flex items-center justify-between px-2">
-          {offset === 0 || isMobile ? <button type="button" onClick={(e) => { e.stopPropagation(); setViewDate(adapter.addYears(viewDate, -1)) }} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous year"><ChevronLeftIcon size={18} /></button> : <span className="w-7" />}
+          {offset === 0 ? <button type="button" onClick={(e) => { e.stopPropagation(); setViewDate(adapter.addYears(viewDate, -1)) }} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous year"><ChevronLeftIcon size={18} /></button> : <span className="w-7" />}
           <span className="text-sm font-semibold text-neutral-800">{adapter.format(calendarViewDate, 'YYYY')}</span>
-          {offset === 1 || isMobile ? <button type="button" onClick={(e) => { e.stopPropagation(); setViewDate(adapter.addYears(viewDate, 1)) }} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next year"><ChevronRightIcon size={18} /></button> : <span className="w-7" />}
+          {offset === 1 ? <button type="button" onClick={(e) => { e.stopPropagation(); setViewDate(adapter.addYears(viewDate, 1)) }} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next year"><ChevronRightIcon size={18} /></button> : <span className="w-7" />}
         </div>
         <div className="mt-4 grid grid-cols-3 gap-x-0 gap-y-2">
           {months}
@@ -191,15 +186,13 @@ export function DateRangeCalendar<T = Date>({
   const isMonthViewOnly = !views.includes('day') && views.includes('month')
 
   return (
-    <div onMouseLeave={() => setHoverDate(null)} className={`flex flex-wrap overflow-hidden bg-white w-fit ${contained ? 'rounded-xl border border-neutral-200 shadow-sm' : ''} ${className}`}>
+    <div onMouseLeave={() => setHoverDate(null)} className={`flex flex-col md:flex-row overflow-hidden bg-white w-fit ${contained ? 'rounded-xl border border-neutral-200 shadow-sm' : ''} ${className}`}>
       <div className="flex-1 min-w-[280px] p-3">
         {isMonthViewOnly ? renderMonthCalendar(0) : renderMonth(0)}
       </div>
-      {!isMobile && (
-        <div className="hidden flex-1 min-w-[280px] border-l border-neutral-200 p-3 md:block">
-          {isMonthViewOnly ? renderMonthCalendar(1) : renderMonth(1)}
-        </div>
-      )}
+      <div className="flex-1 min-w-[280px] border-t md:border-t-0 md:border-l border-neutral-200 p-3">
+        {isMonthViewOnly ? renderMonthCalendar(1) : renderMonth(1)}
+      </div>
     </div>
   )
 }

@@ -92,8 +92,8 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
   }
 
   return (
-    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-between items-center px-3 py-4 sm:p-5 gap-4">
-      <div className="min-w-0 sm:min-w-52 flex-1 w-full sm:w-auto text-center sm:text-left empty:hidden">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-between items-center px-4 py-4 sm:px-6 sm:py-5 gap-4">
+      <div className="min-w-0 flex-1 w-full sm:w-auto empty:hidden">
         {title && <h3 className="text-lg font-bold text-neutral-800">{title}</h3>}
         {description && <p className="text-sm text-neutral-500 mt-0.5">{description}</p>}
       </div>
