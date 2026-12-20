@@ -15,6 +15,7 @@ export function DataTable<T>({
   columns,
   variant = 'default',
   color = 'primary',
+  size,
   toolbar,
   actionColumn,
   sorting,
@@ -22,6 +23,7 @@ export function DataTable<T>({
   loading = false,
   loadingVariant = 'spinner',
   scrolled = false,
+  maxHeight,
   className = '',
   rowKey,
   emptyDisplay,
@@ -29,6 +31,7 @@ export function DataTable<T>({
   expandable,
   contained = true,
 }: DataTableProps<T>) {
+  const effectiveSize = size ?? (variant === 'compact' ? 'xs' : 'sm')
   const { messages } = useRinjaniLocale()
   const tableContainerRef = useRef<HTMLDivElement>(null)
   const [isScrolledX, setIsScrolledX] = useState(false)
@@ -158,28 +161,34 @@ export function DataTable<T>({
     ? `bg-white rounded-xl ${borderClass} shadow-sm w-full ${className}`
     : `w-full ${className}`
 
+  const isStickyHeader = Boolean(scrolled || maxHeight !== undefined)
+  const resolvedMaxHeight = maxHeight !== undefined
+    ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight)
+    : (scrolled ? '500px' : undefined)
+
   return (
     <div className={containerClasses}>
       
       {toolbar && (
-        <Toolbar config={{ color, ...toolbar }} selectedRowKeys={currentSelectedKeys} />
+        <Toolbar config={{ color, size: effectiveSize, ...toolbar }} selectedRowKeys={currentSelectedKeys} />
       )}
 
       <div 
         ref={tableContainerRef} 
-        className="w-full overflow-x-auto"
+        className={`w-full overflow-x-auto ${isStickyHeader ? 'overflow-y-auto' : ''}`}
+        style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className={`w-full text-left border-collapse`}>
           <thead>
             {headerRows.map((rowCells, rowIndex) => (
               <tr key={rowIndex} className={`${headerBorderClass} text-neutral-500 uppercase text-xs tracking-wider bg-white`}>
                 {rowIndex === 0 && expandable && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} w-[1%] whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
+                  <th rowSpan={maxDepth} className={`${currentPadding} w-[1%] whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
                     {/* Empty header for expander */}
                   </th>
                 )}
                 {rowIndex === 0 && rowSelection && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold w-[1%] whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
+                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold w-[1%] whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
                     {renderCheckbox(isAllCurrentPageSelected, isIndeterminate, handleSelectAll)}
                   </th>
                 )}
@@ -193,7 +202,7 @@ export function DataTable<T>({
                       const sort = key ? sortState.find((item) => item.key === key) : undefined
                       return sort?.direction === 'asc' ? 'ascending' : sort?.direction === 'desc' ? 'descending' : undefined
                     })()}
-                    className={`${currentPadding} font-semibold whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} ${cell.column.align ? alignClasses[cell.column.align] : ''} ${cell.column.className || ''}`}
+                    className={`${currentPadding} font-semibold whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} ${cell.column.align ? alignClasses[cell.column.align] : ''} ${cell.column.className || ''}`}
                     style={{ width: cell.column.width, minWidth: cell.column.width, maxWidth: cell.column.width }}
                   >
                     <TableHeaderContent
@@ -217,7 +226,7 @@ export function DataTable<T>({
                   </th>
                 ))}
                 {rowIndex === 0 && actionColumn && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold text-center whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
                     {actionColumn.header || 'Actions'}
                   </th>
                 )}
@@ -320,7 +329,7 @@ export function DataTable<T>({
 
                       {actionColumn && (
                         <td className={`${currentPadding} ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
-                          <ActionColumn config={{ color, ...actionColumn }} row={row} />
+                          <ActionColumn config={{ color, size: effectiveSize, ...actionColumn }} row={row} />
                         </td>
                       )}
                     </tr>
@@ -343,7 +352,7 @@ export function DataTable<T>({
       </div>
 
       {!loading && pagination && (
-        <Pagination config={{...pagination, color}} />
+        <Pagination config={{ size: effectiveSize, ...pagination, color }} />
       )}
     </div>
   )

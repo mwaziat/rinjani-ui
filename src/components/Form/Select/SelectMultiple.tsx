@@ -133,11 +133,11 @@ export const SelectMultiple = ({
     }
   }, [isOpen])
 
-  const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
-    ? lastSelectedKeyRef.current
-    : selectedKeys[0]
-
   useEffect(() => {
+    const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
+      ? lastSelectedKeyRef.current
+      : selectedKeys[0]
+
     if (!isOpen || !portalPos.isPositioned || scrollSelectedKey === undefined) {
       return
     }
@@ -147,7 +147,7 @@ export const SelectMultiple = ({
     })
 
     return () => window.cancelAnimationFrame(frameId)
-  }, [isOpen, options.length, portalPos.isPositioned, scrollSelectedKey])
+  }, [isOpen, options.length, portalPos.isPositioned, selectedKeys])
 
   const borderStyles = variant === 'line'
     ? (error
@@ -199,7 +199,7 @@ export const SelectMultiple = ({
 
           <div className="min-w-0 flex flex-1 flex-wrap gap-1.5">
             {selectedOptions.length === 0 && (
-              <span className="font-normal text-neutral-400">
+              <span className="min-w-0 flex-1 truncate font-normal text-neutral-400">
                 {floating ? (isFloating ? resolvedPlaceholder : '\u00a0') : resolvedPlaceholder}
               </span>
             )}

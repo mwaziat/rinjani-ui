@@ -2,9 +2,18 @@ import React from 'react'
 import { InputField, Checkbox, Select } from '../Form'
 import type { EditEditableCellProps } from './EditDataTable.types'
 
-export function EditEditableCell<T>({ column, rowState, onChange, onRowChange }: EditEditableCellProps<T>) {
+export function EditEditableCell<T>({
+  column,
+  rowState,
+  size = 'sm',
+  color = 'primary',
+  variant = 'default',
+  onChange,
+  onRowChange,
+}: EditEditableCellProps<T>) {
   const { accessorKey, type = 'string', editComponent } = column
   const cellValue = accessorKey ? rowState.edited[accessorKey] : undefined
+  const headerText = typeof column.header === 'string' ? column.header : undefined
 
   if (editComponent) {
     return (
@@ -13,7 +22,13 @@ export function EditEditableCell<T>({ column, rowState, onChange, onRowChange }:
           cellValue,
           (val) => accessorKey && onChange(accessorKey, val),
           rowState,
-          onRowChange
+          onRowChange,
+          {
+            size,
+            color,
+            variant,
+            ...(headerText !== undefined ? { label: headerText, placeholder: headerText } : {}),
+          },
         )}
       </>
     )
@@ -30,6 +45,8 @@ export function EditEditableCell<T>({ column, rowState, onChange, onRowChange }:
         values={cellValue ? ['true'] : []}
         onChange={(vals) => onChange(accessorKey, vals.includes('true'))}
         showOptionLabel={false}
+        size={size}
+        color={color}
       />
     )
   }
@@ -40,7 +57,9 @@ export function EditEditableCell<T>({ column, rowState, onChange, onRowChange }:
         options={column.options || []}
         value={cellValue as string | number || ''}
         onChange={(val) => onChange(accessorKey, val)}
-        size="sm"
+        size={size}
+        color={color}
+        {...(headerText !== undefined ? { placeholder: headerText } : {})}
       />
     )
   }
@@ -64,7 +83,9 @@ export function EditEditableCell<T>({ column, rowState, onChange, onRowChange }:
         }
         onChange(accessorKey, val)
       }}
-      size="sm"
+      size={size}
+      color={color}
+      {...(headerText !== undefined ? { placeholder: headerText } : {})}
     />
   )
 }

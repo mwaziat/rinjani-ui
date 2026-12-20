@@ -265,7 +265,7 @@ export const Tree = ({
       ]
         .filter((action: TreeActionConfig) => action.isActive !== false)
         .sort((a: TreeActionConfig, b: TreeActionConfig) => (a.order || 0) - (b.order || 0)),
-    [actions, onAction],
+    [actions, messages.tree.addChild, messages.tree.delete, messages.tree.detail, messages.tree.edit, onAction],
   )
 
   const [draggingNodeId, setDraggingNodeId] = React.useState<string | number | null>(null)

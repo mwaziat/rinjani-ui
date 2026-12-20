@@ -465,3 +465,93 @@ export const GroupedHeaders: Story = {
     )
   }
 }
+
+export const CompactVariantAndSizeOverride: Story = {
+  render: () => {
+    const compactColumns: EditColumnDef<UserData>[] = [
+      {
+        header: 'No.',
+        width: '60px',
+        align: 'center',
+        cell: (_, index) => <span className="text-neutral-500 font-medium">{index + 1}</span>,
+      },
+      {
+        header: 'Full Name',
+        accessorKey: 'name',
+        editable: true,
+        editComponent: (value, onChange, _rowState, _onRowChange, { size, color, placeholder }) => (
+          <InputField
+            value={value as string}
+            onChange={(e) => onChange(e.target.value)}
+            size={size}
+            color={color}
+            placeholder={placeholder}
+          />
+        ),
+      },
+      {
+        header: 'Department',
+        accessorKey: 'department',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Role',
+        accessorKey: 'role',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Admin', label: 'Admin' },
+          { value: 'Editor', label: 'Editor' },
+          { value: 'Viewer', label: 'Viewer' },
+        ],
+      },
+    ]
+
+    return (
+      <div className="space-y-6">
+        <TableWrapper
+          variant="compact"
+          columns={compactColumns}
+          toolbar={{
+            title: 'Compact Variant (Auto XS)',
+            description: 'All inputs, buttons, action column, and pagination automatically inherit xs.',
+            showSearch: true,
+            showAdd: true,
+            showEditAll: true,
+            showSaveAll: true,
+            showRefresh: true,
+          }}
+        />
+        <TableWrapper
+          variant="compact"
+          columns={compactColumns}
+          pagination={{ size: 'lg' }}
+          toolbar={{
+            title: 'Compact Variant + Pagination LG Override',
+            description: 'Only pagination is overridden to lg while cells, toolbar, and actions remain xs.',
+            showSearch: true,
+            showAdd: true,
+            showRefresh: true,
+          }}
+        />
+      </div>
+    )
+  },
+}
+
+export const StickyHeader: Story = {
+  render: () => (
+    <TableWrapper
+      scrolled
+      maxHeight={320}
+      initialLimit={20}
+      toolbar={{
+        title: 'Sticky Header Editable (320px)',
+        description: 'Scroll vertically inside the table body to keep headers pinned.',
+        showSearch: true,
+        showAdd: true,
+      }}
+    />
+  ),
+}

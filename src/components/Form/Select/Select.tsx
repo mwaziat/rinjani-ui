@@ -184,7 +184,7 @@ export const Select = ({
             </div>
           )}
 
-          <span className={`min-w-0 flex-1 ${!selectedOption ? 'font-normal text-neutral-400' : ''}`}>
+          <span className={`min-w-0 flex-1 truncate ${!selectedOption ? 'font-normal text-neutral-400' : ''}`}>
             {selectedOption ? selectedOption.label : (floating ? (isFloating ? resolvedPlaceholder : '\u00a0') : resolvedPlaceholder)}
           </span>
 

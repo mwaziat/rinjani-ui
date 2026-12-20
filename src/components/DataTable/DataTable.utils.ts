@@ -52,8 +52,21 @@ export const generateHeaderRows = <T,>(cols: ColumnDef<T>[], depth: number): Hea
   return rows
 }
 
-export const getPageNumbers = (page: number, totalPages: number): (number | string)[] => {
+export const getPageNumbers = (page: number, totalPages: number, compact = false): (number | string)[] => {
   const pages: (number | string)[] = []
+
+  if (compact) {
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i)
+    } else if (page <= 2) {
+      pages.push(1, 2, '...', totalPages)
+    } else if (page >= totalPages - 1) {
+      pages.push(1, '...', totalPages - 1, totalPages)
+    } else {
+      pages.push(1, '...', page, '...', totalPages)
+    }
+    return pages
+  }
 
   if (totalPages <= 7) {
     for (let i = 1; i <= totalPages; i++) pages.push(i)

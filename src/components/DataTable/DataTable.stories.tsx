@@ -647,3 +647,117 @@ export const Playground: Story = {
     </div>
   ),
 }
+
+function ResponsiveToolbarDemo() {
+  const [role, setRole] = useState<SelectValue>('')
+  const [status, setStatus] = useState<SelectValue>('')
+
+  const buildToolbar = (title?: string) => ({
+    title,
+    showSearch: true,
+    showAdd: true,
+    showRefresh: true,
+    onAdd: () => {},
+    onRefresh: () => {},
+    customElements: [
+      <Select
+        key="role"
+        options={[
+          { label: 'All Roles', value: '' },
+          { label: 'Admin', value: 'Admin' },
+          { label: 'Editor', value: 'Editor' },
+        ]}
+        value={role}
+        onChange={setRole}
+        placeholder="Filter role"
+        size="sm"
+        variant="outlined"
+      />,
+      <Select
+        key="status"
+        options={[
+          { label: 'All Statuses', value: '' },
+          { label: 'Active', value: 'Active' },
+          { label: 'Pending', value: 'Pending' },
+        ]}
+        value={status}
+        onChange={setStatus}
+        placeholder="Filter status"
+        size="sm"
+        variant="outlined"
+      />,
+    ],
+  })
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Mobile (375px)</p>
+        <div className="max-w-93.75">
+          <TableWrapper toolbar={buildToolbar('Suppliers')} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Tablet (768px)</p>
+        <div className="max-w-3xl">
+          <TableWrapper toolbar={buildToolbar('Suppliers')} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Desktop (Full Width - With Title)</p>
+        <TableWrapper toolbar={buildToolbar('Suppliers')} />
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Desktop (Full Width - No Title)</p>
+        <TableWrapper toolbar={buildToolbar()} />
+      </div>
+    </div>
+  )
+}
+
+export const ResponsiveToolbar: Story = {
+  name: 'Custom Toolbar / Responsive',
+  render: () => <ResponsiveToolbarDemo />,
+}
+
+export const FreeCustomToolbar: Story = {
+  name: 'Custom Toolbar / Full Custom',
+  render: () => (
+    <TableWrapper
+      toolbar={{
+        customToolbar: (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-neutral-100 p-4">
+            <div className="flex items-center gap-2">
+              <Badge variant="soft" color="primary">Active Tab</Badge>
+              <span className="text-sm font-semibold text-neutral-800">Custom Left Content</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outlined" color="neutral">Export</Button>
+              <Button size="sm" variant="filled" color="primary">New Item</Button>
+            </div>
+          </div>
+        ),
+      }}
+    />
+  ),
+}
+
+export const StickyHeader: Story = {
+  render: () => (
+    <DataTable<UserData>
+      data={mockData.slice(0, 20)}
+      columns={columns}
+      rowKey={(row) => row.id}
+      scrolled
+      maxHeight={320}
+      toolbar={{
+        title: 'Sticky Header (320px)',
+        description: 'Scroll vertically inside the table body to keep headers pinned.',
+        showSearch: true,
+      }}
+    />
+  ),
+}

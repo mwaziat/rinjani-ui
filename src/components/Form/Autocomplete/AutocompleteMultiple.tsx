@@ -251,11 +251,11 @@ export const AutocompleteMultiple = ({
 
   const filteredOptions = useMemo(() => filterOptionsByLabel(options, query), [options, query])
 
-  const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
-    ? lastSelectedKeyRef.current
-    : selectedKeys[0]
-
   useEffect(() => {
+    const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
+      ? lastSelectedKeyRef.current
+      : selectedKeys[0]
+
     if (!isOpen || query.trim() !== '' || !portalPos.isPositioned || scrollSelectedKey === undefined) {
       return
     }
@@ -265,7 +265,7 @@ export const AutocompleteMultiple = ({
     })
 
     return () => window.cancelAnimationFrame(frameId)
-  }, [filteredOptions.length, isOpen, portalPos.isPositioned, query, scrollSelectedKey])
+  }, [filteredOptions.length, isOpen, portalPos.isPositioned, query, selectedKeys])
 
   const borderStyles = variant === 'line'
     ? (error
@@ -315,7 +315,7 @@ export const AutocompleteMultiple = ({
 
           <div className="min-w-0 flex flex-1 flex-wrap gap-1.5">
             {selectedOptions.length === 0 && (
-              <span className="font-normal text-neutral-400">
+              <span className="min-w-0 flex-1 truncate font-normal text-neutral-400">
                 {floating ? (isFloating ? resolvedPlaceholder : '\u00a0') : resolvedPlaceholder}
               </span>
             )}

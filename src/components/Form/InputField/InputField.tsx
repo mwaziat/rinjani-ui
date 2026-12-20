@@ -133,8 +133,9 @@ export const InputField = ({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const target = event.currentTarget
-    const selectionStart = target.selectionStart ?? target.value.length
-    const selectionEnd = target.selectionEnd ?? selectionStart
+    const supportsSelection = target instanceof HTMLTextAreaElement || target.type !== 'number'
+    const selectionStart = supportsSelection ? (target.selectionStart ?? target.value.length) : target.value.length
+    const selectionEnd = supportsSelection ? (target.selectionEnd ?? selectionStart) : selectionStart
     const nextValue = isNumberMode ? normalizeNumberInputValue(target.value) : target.value
 
     if (isNumberMode) {
@@ -148,11 +149,13 @@ export const InputField = ({
         )
 
         target.value = nextValue
-        pendingNumberSelectionRef.current = {
-          normalizedValue: nextValue,
-          start: adjustSelection(selectionStart),
-          end: adjustSelection(selectionEnd),
-        }
+        pendingNumberSelectionRef.current = supportsSelection
+          ? {
+              normalizedValue: nextValue,
+              start: adjustSelection(selectionStart),
+              end: adjustSelection(selectionEnd),
+            }
+          : null
       } else {
         pendingNumberSelectionRef.current = null
       }
@@ -205,7 +208,7 @@ export const InputField = ({
 
     pendingCurrencySelectionRef.current = null
 
-    if (!isNumberMode || !inputRef.current) {
+    if (!isNumberMode || !inputRef.current || inputRef.current.type === 'number') {
       pendingNumberSelectionRef.current = null
       pendingCurrencySelectionRef.current = null
       return

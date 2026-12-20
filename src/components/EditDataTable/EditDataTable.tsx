@@ -18,6 +18,7 @@ export function EditDataTable<T>({
   columns,
   variant = 'default',
   color = 'primary',
+  size,
   toolbar,
   actionColumn,
   sorting,
@@ -25,12 +26,14 @@ export function EditDataTable<T>({
   loading = false,
   loadingVariant = 'spinner',
   scrolled = false,
+  maxHeight,
   className = '',
   rowKey,
   emptyDisplay,
   rowSelection,
   contained = true,
 }: EditDataTableProps<T>) {
+  const effectiveSize = size ?? (variant === 'compact' ? 'xs' : 'sm')
   const { messages } = useRinjaniLocale()
   const tableContainerRef = useRef<HTMLDivElement>(null)
   const [isScrolledX, setIsScrolledX] = useState(false)
@@ -166,6 +169,11 @@ export function EditDataTable<T>({
     ? `bg-white rounded-xl ${borderClass} shadow-sm w-full ${className}`
     : `w-full ${className}`
 
+  const isStickyHeader = Boolean(scrolled || maxHeight !== undefined)
+  const resolvedMaxHeight = maxHeight !== undefined
+    ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight)
+    : (scrolled ? '500px' : undefined)
+
   return (
     <div className={containerClasses}>
 
@@ -173,6 +181,7 @@ export function EditDataTable<T>({
         <EditToolbar
           config={{
             color,
+            size: effectiveSize,
             ...toolbar,
             onAdd: () => {
               pendingAddRef.current = true
@@ -237,7 +246,8 @@ export function EditDataTable<T>({
 
       <div
         ref={tableContainerRef}
-        className="w-full overflow-x-auto"
+        className={`w-full overflow-x-auto ${isStickyHeader ? 'overflow-y-auto' : ''}`}
+        style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className={`w-full text-left border-collapse`}>
           <EditTableHeader
@@ -245,7 +255,7 @@ export function EditDataTable<T>({
             {...(rowSelection ? { rowSelection } : {})}
             {...(actionColumn ? { actionColumn } : {})}
             color={color}
-            scrolled={scrolled}
+            scrolled={isStickyHeader}
             isScrolledX={isScrolledX}
             currentPadding={currentPadding}
             headerBorderClass={headerBorderClass}
@@ -310,7 +320,7 @@ export function EditDataTable<T>({
                               onChange={(e) => handleSelectRow(key, e.target.checked)}
                             />
                             <div className={`
-                              flex items-center justify-center border transition-all h-5 w-5 min-w-[20px] min-h-[20px] shrink-0 rounded-[4px]
+                              flex items-center justify-center border transition-all h-5 w-5 min-w-5 min-h-5 shrink-0 rounded-sm
                               ${isSelected ? checkboxColorClasses[color] : 'border-neutral-300 bg-white text-transparent group-hover:border-neutral-400'}
                             `}>
                               {isSelected && <CheckIcon size={14} className="text-white font-bold" />}
@@ -327,6 +337,9 @@ export function EditDataTable<T>({
                             <EditEditableCell
                               column={col}
                               rowState={rowState}
+                              size={effectiveSize}
+                              color={color}
+                              variant={variant}
                               onChange={(key, val) => {
                                 const rowKeyValue = rowState.action.key
                                 setTableData(prev => prev.map(r =>
@@ -365,6 +378,7 @@ export function EditDataTable<T>({
                           <EditActionColumn
                             config={{ 
                               color, 
+                              size: effectiveSize,
                               ...actionColumn,
                               onDelete: async (row) => {
                                 if (actionColumn.onDelete) {
@@ -397,7 +411,7 @@ export function EditDataTable<T>({
       </div>
 
       {!loading && pagination && (
-        <EditPagination config={{ ...pagination, color }} />
+        <EditPagination config={{ size: effectiveSize, ...pagination, color }} />
       )}
     </div>
   )

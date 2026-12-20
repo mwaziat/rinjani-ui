@@ -48,6 +48,7 @@ export interface ToolbarConfig {
   size?: ComponentSize
   sortOrder?: string[]
   customElements?: React.ReactNode | React.ReactNode[]
+  customToolbar?: React.ReactNode
 }
 
 export interface ActionColumnConfig<T> {
@@ -95,6 +96,7 @@ export interface DataTableProps<T> {
   columns: ColumnDef<T>[]
   variant?: TableVariant
   color?: TableColor
+  size?: ComponentSize
   toolbar?: ToolbarConfig
   actionColumn?: ActionColumnConfig<T>
   sorting?: SortingConfig
@@ -104,6 +106,7 @@ export interface DataTableProps<T> {
   loading?: boolean
   loadingVariant?: 'spinner' | 'skeleton'
   scrolled?: boolean
+  maxHeight?: string | number
   className?: string
   rowKey?: (row: T) => string | number
   emptyDisplay?: React.ReactNode
