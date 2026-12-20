@@ -5,10 +5,7 @@ import { createPortal } from 'react-dom'
 import type { ModalProps } from './Modal.types'
 import { sizeClasses } from './Modal.styles'
 import { useIsHydrated } from '../../hooks/useIsHydrated'
-import { MODAL_Z_INDEX } from '../../utils/layers'
-
-let contentScrollLockCount = 0
-let modalZIndexSeed = MODAL_Z_INDEX
+import { acquireBodyScrollLock, getNextOverlayZIndex, MODAL_Z_INDEX, releaseBodyScrollLock } from '../../utils/layers'
 
 /**
  * A highly customizable modal dialog component.
@@ -49,14 +46,13 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
   const backdropRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const alignRef = useRef<HTMLDivElement>(null)
-  const baseZIndex = useRef(10000)
+  const baseZIndex = useRef(MODAL_Z_INDEX)
   const isHydrated = useIsHydrated()
 
   useEffect(() => {
     if (!isOpen) return
 
-    modalZIndexSeed += 2
-    const zIndex = modalZIndexSeed
+    const zIndex = getNextOverlayZIndex()
     baseZIndex.current = zIndex
 
     if (wrapperRef.current) wrapperRef.current.style.zIndex = `${zIndex + 1}`
@@ -67,15 +63,9 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
   useEffect(() => {
     if (!isOpen || scrollMode !== 'content') return
 
-    const previousOverflow = document.body.style.overflow
-    contentScrollLockCount += 1
-    document.body.style.overflow = 'hidden'
-
+    acquireBodyScrollLock()
     return () => {
-      contentScrollLockCount = Math.max(0, contentScrollLockCount - 1)
-      if (contentScrollLockCount === 0) {
-        document.body.style.overflow = previousOverflow
-      }
+      releaseBodyScrollLock()
     }
   }, [isOpen, scrollMode])
 

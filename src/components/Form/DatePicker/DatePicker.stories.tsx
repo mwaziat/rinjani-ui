@@ -51,7 +51,7 @@ export const Showcase: Story = {
       <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
         <h2 className="mb-6 text-xl font-bold text-neutral-800">Date Picker Matrix</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left">
+          <table className="w-full min-w-205 border-collapse text-left">
             <thead><tr><th className="border-b border-neutral-200 bg-neutral-50/50 p-4 font-medium text-neutral-500">Color</th>{variants.map((variant) => <th key={variant} className="border-b border-neutral-200 bg-neutral-50/50 p-4 font-medium capitalize text-neutral-500">{variant}</th>)}</tr></thead>
             <tbody>{colors.map((color) => <tr key={color} className="border-b border-neutral-100 last:border-0"><td className="p-4 font-medium capitalize text-neutral-700">{color}</td>{variants.map((variant) => <td key={variant} className="p-4"><DatePickerDemo label={`${color} ${variant}`} color={color} variant={variant} /></td>)}</tr>)}</tbody>
           </table>

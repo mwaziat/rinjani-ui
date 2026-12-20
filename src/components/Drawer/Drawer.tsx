@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { DrawerPosition, DrawerProps } from './Drawer.types'
 import { positionStyles, baseBackdropClasses, baseDrawerClasses } from './Drawer.styles'
 import { getSizeClasses, getTransformClass } from './Drawer.utils'
 import { useIsHydrated } from '../../hooks/useIsHydrated'
-import { DRAWER_Z_INDEX } from '../../utils/layers'
+import { acquireBodyScrollLock, DRAWER_Z_INDEX, getNextOverlayZIndex, releaseBodyScrollLock } from '../../utils/layers'
 
 /**
  * A slide-out panel component used for navigation, filtering, or detailed views.
@@ -44,6 +44,8 @@ export const Drawer: React.FC<DrawerProps> = ({
   className = '',
 }) => {
   const isHydrated = useIsHydrated()
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const initialWrapperStyle = useMemo(() => ({ zIndex: DRAWER_Z_INDEX }), [])
   const animationPositionRef = useRef<DrawerPosition>(position)
   const [animationState, setAnimationState] = useState<{
     position: DrawerPosition
@@ -91,13 +93,20 @@ export const Drawer: React.FC<DrawerProps> = ({
   }, [isOpen, position])
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
+    if (!isOpen) return
+
+    const zIndex = getNextOverlayZIndex()
+    if (wrapperRef.current) {
+      wrapperRef.current.style.zIndex = `${zIndex}`
     }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    acquireBodyScrollLock()
     return () => {
-      document.body.style.overflow = 'unset'
+      releaseBodyScrollLock()
     }
   }, [isOpen])
 
@@ -115,7 +124,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   if (!isHydrated) return null
 
   return createPortal(
-    <div className={`fixed inset-0 ${isOpen ? 'visible' : 'invisible transition-all delay-300'}`} style={{ zIndex: DRAWER_Z_INDEX }}>
+    <div ref={wrapperRef} className={`fixed inset-0 ${isOpen ? 'visible' : 'invisible transition-all delay-300'}`} style={initialWrapperStyle}>
       <div
         className={`${baseBackdropClasses} ${isOpen ? 'opacity-100' : 'opacity-0'}`}
         onClick={closeOnBackdrop ? onClose : undefined}
