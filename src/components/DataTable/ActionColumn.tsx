@@ -16,7 +16,7 @@ export function ActionColumn<T>({ config, row }: ActionColumnProps<T>) {
     type = 'inline',
     variant = 'soft',
     color = 'neutral',
-    size = 'xs',
+    size = 'sm',
     onDetail,
     onEdit,
     onDelete,
@@ -159,7 +159,7 @@ export function ActionColumn<T>({ config, row }: ActionColumnProps<T>) {
   })
 
   return (
-    <div className="flex items-center justify-center gap-2">
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
       {inlineItems}
     </div>
   )

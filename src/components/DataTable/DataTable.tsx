@@ -9,12 +9,14 @@ import type { SortState } from '../TableSorting'
 import { hoverColorClasses, stripedColorClasses, checkboxColorClasses, alignClasses } from './DataTable.styles'
 import { getDepth, getLeafColumns, generateHeaderRows } from './DataTable.utils'
 import { useRinjaniLocale } from '../../i18n'
+import { useTableLayout } from '../../hooks/useTableLayout'
 
 export function DataTable<T>({
   data,
   columns,
   variant = 'default',
   color = 'primary',
+  size,
   toolbar,
   actionColumn,
   sorting,
@@ -22,6 +24,8 @@ export function DataTable<T>({
   loading = false,
   loadingVariant = 'spinner',
   scrolled = false,
+  maxHeight,
+  resizable = false,
   className = '',
   rowKey,
   emptyDisplay,
@@ -29,6 +33,7 @@ export function DataTable<T>({
   expandable,
   contained = true,
 }: DataTableProps<T>) {
+  const effectiveSize = size ?? (variant === 'compact' ? 'xs' : 'sm')
   const { messages } = useRinjaniLocale()
   const tableContainerRef = useRef<HTMLDivElement>(null)
   const [isScrolledX, setIsScrolledX] = useState(false)
@@ -134,6 +139,15 @@ export function DataTable<T>({
   const maxDepth = getDepth(columns)
   const leafColumns = getLeafColumns(columns)
   const headerRows = generateHeaderRows(columns, maxDepth)
+  const {
+    headerRefs,
+    expandableHeaderRef,
+    selectionHeaderRef,
+    actionHeaderRef,
+    columnWidths,
+    stickyOffsets,
+    startResize,
+  } = useTableLayout(leafColumns.map((col) => col.sticky))
 
   const handleSortChange = (column: ColumnDef<T>) => {
     if (!sorting || !column.sortable) return
@@ -158,66 +172,100 @@ export function DataTable<T>({
     ? `bg-white rounded-xl ${borderClass} shadow-sm w-full ${className}`
     : `w-full ${className}`
 
+  const isStickyHeader = Boolean(scrolled || maxHeight !== undefined)
+  const resolvedMaxHeight = maxHeight !== undefined
+    ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight)
+    : (scrolled ? '500px' : undefined)
+
   return (
     <div className={containerClasses}>
       
       {toolbar && (
-        <Toolbar config={{ color, ...toolbar }} selectedRowKeys={currentSelectedKeys} />
+        <Toolbar config={{ color, size: effectiveSize, ...toolbar }} selectedRowKeys={currentSelectedKeys} />
       )}
 
       <div 
         ref={tableContainerRef} 
-        className="w-full overflow-x-auto"
+        className={`w-full overflow-x-auto ${isStickyHeader ? 'overflow-y-auto' : ''}`}
+        style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className={`w-full text-left border-collapse`}>
           <thead>
             {headerRows.map((rowCells, rowIndex) => (
               <tr key={rowIndex} className={`${headerBorderClass} text-neutral-500 uppercase text-xs tracking-wider bg-white`}>
                 {rowIndex === 0 && expandable && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} w-[1%] whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
+                  <th ref={expandableHeaderRef} rowSpan={maxDepth} className={`${currentPadding} w-[1%] whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
                     {/* Empty header for expander */}
                   </th>
                 )}
                 {rowIndex === 0 && rowSelection && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold w-[1%] whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
+                  <th ref={selectionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} font-semibold w-[1%] whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
                     {renderCheckbox(isAllCurrentPageSelected, isIndeterminate, handleSelectAll)}
                   </th>
                 )}
-                {rowCells.map((cell, cellIdx) => (
-                  <th 
-                    key={cellIdx} 
-                    colSpan={cell.colSpan}
-                    rowSpan={cell.rowSpan}
-                    aria-sort={(() => {
-                      const key = getSortKey(cell.column)
-                      const sort = key ? sortState.find((item) => item.key === key) : undefined
-                      return sort?.direction === 'asc' ? 'ascending' : sort?.direction === 'desc' ? 'descending' : undefined
-                    })()}
-                    className={`${currentPadding} font-semibold whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} ${cell.column.align ? alignClasses[cell.column.align] : ''} ${cell.column.className || ''}`}
-                    style={{ width: cell.column.width, minWidth: cell.column.width, maxWidth: cell.column.width }}
-                  >
-                    <TableHeaderContent
-                      header={cell.column.header}
-                      autoWrap={cell.column.autoWrap}
-                      sortIndicator={sorting && cell.column.sortable && getSortKey(cell.column) ? (
-                        <SortIndicator
-                          direction={sortState.find((item) => item.key === getSortKey(cell.column))?.direction}
-                          priority={sortState.findIndex((item) => item.key === getSortKey(cell.column)) >= 0
-                            ? sortState.findIndex((item) => item.key === getSortKey(cell.column))
-                            : undefined}
+                {rowCells.map((cell, cellIdx) => {
+                  const leafIdx = cell.colSpan === 1 ? leafColumns.indexOf(cell.column) : -1
+                  const isLeaf = leafIdx >= 0
+                  const isResizable = isLeaf && (cell.column.resizable ?? resizable)
+                  const stickySide = isLeaf ? cell.column.sticky : undefined
+                  const colWidth = isLeaf ? (columnWidths[leafIdx] ?? cell.column.width) : cell.column.width
+                  const stickyStyle: React.CSSProperties = stickySide === 'left'
+                    ? { left: stickyOffsets.left[leafIdx] ?? 0 }
+                    : stickySide === 'right'
+                      ? { right: stickyOffsets.right[leafIdx] ?? 0 }
+                      : {}
+                  const stickyClass = stickySide
+                    ? `sticky ${isStickyHeader ? 'z-30' : 'z-20'} ${stickySide === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${stickySide === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                    : ''
+
+                  return (
+                    <th 
+                      key={cellIdx}
+                      ref={(el) => {
+                        if (isLeaf) headerRefs.current[leafIdx] = el
+                      }}
+                      colSpan={cell.colSpan}
+                      rowSpan={cell.rowSpan}
+                      aria-sort={(() => {
+                        const key = getSortKey(cell.column)
+                        const sort = key ? sortState.find((item) => item.key === key) : undefined
+                        return sort?.direction === 'asc' ? 'ascending' : sort?.direction === 'desc' ? 'descending' : undefined
+                      })()}
+                      className={`${currentPadding} font-semibold whitespace-nowrap bg-white ${stickySide ? '' : 'relative'} ${isStickyHeader ? 'sticky top-0 z-10 shadow-sm' : ''} ${stickyClass} ${cellBorderClass} ${cell.column.align ? alignClasses[cell.column.align] : ''} ${cell.column.className || ''}`}
+                      style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
+                    >
+                      <TableHeaderContent
+                        header={cell.column.header}
+                        autoWrap={cell.column.autoWrap}
+                        sortIndicator={sorting && cell.column.sortable && getSortKey(cell.column) ? (
+                          <SortIndicator
+                            direction={sortState.find((item) => item.key === getSortKey(cell.column))?.direction}
+                            priority={sortState.findIndex((item) => item.key === getSortKey(cell.column)) >= 0
+                              ? sortState.findIndex((item) => item.key === getSortKey(cell.column))
+                              : undefined}
+                          />
+                        ) : undefined}
+                        onSort={sorting && cell.column.sortable && getSortKey(cell.column)
+                          ? () => handleSortChange(cell.column)
+                          : undefined}
+                        title={sorting?.multiple === false
+                          ? 'Click to sort this column'
+                          : 'Click to add this column to the sort order'}
+                      />
+                      {isResizable && (
+                        <span
+                          role="separator"
+                          aria-orientation="vertical"
+                          onMouseDown={(e) => startResize(leafIdx, e)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize select-none hover:bg-primary-400/60 active:bg-primary-500 transition-colors"
                         />
-                      ) : undefined}
-                      onSort={sorting && cell.column.sortable && getSortKey(cell.column)
-                        ? () => handleSortChange(cell.column)
-                        : undefined}
-                      title={sorting?.multiple === false
-                        ? 'Click to sort this column'
-                        : 'Click to add this column to the sort order'}
-                    />
-                  </th>
-                ))}
+                      )}
+                    </th>
+                  )
+                })}
                 {rowIndex === 0 && actionColumn && (
-                  <th rowSpan={maxDepth} className={`${currentPadding} font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+                  <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} font-semibold text-center whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
                     {actionColumn.header || 'Actions'}
                   </th>
                 )}
@@ -306,12 +354,21 @@ export function DataTable<T>({
                       )}
                       {leafColumns.map((col, colIndex) => {
                         const cellValue = col.accessorKey ? row[col.accessorKey as keyof T] : undefined
+                        const colWidth = columnWidths[colIndex] ?? col.width
+                        const stickyStyle: React.CSSProperties = col.sticky === 'left'
+                          ? { left: stickyOffsets.left[colIndex] ?? 0 }
+                          : col.sticky === 'right'
+                            ? { right: stickyOffsets.right[colIndex] ?? 0 }
+                            : {}
+                        const stickyClass = col.sticky
+                          ? `sticky z-10 bg-inherit ${col.sticky === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${col.sticky === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                          : ''
                         
                         return (
                           <td 
                             key={colIndex} 
-                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
-                            style={{ width: col.width, minWidth: col.width, maxWidth: col.width }}
+                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
+                            style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
                           >
                             {col.cell ? col.cell(row, globalRowIndex) : (cellValue as React.ReactNode)}
                           </td>
@@ -320,7 +377,7 @@ export function DataTable<T>({
 
                       {actionColumn && (
                         <td className={`${currentPadding} ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
-                          <ActionColumn config={{ color, ...actionColumn }} row={row} />
+                          <ActionColumn config={{ color, size: effectiveSize, ...actionColumn }} row={row} />
                         </td>
                       )}
                     </tr>
@@ -343,7 +400,7 @@ export function DataTable<T>({
       </div>
 
       {!loading && pagination && (
-        <Pagination config={{...pagination, color}} />
+        <Pagination config={{ size: effectiveSize, ...pagination, color }} />
       )}
     </div>
   )

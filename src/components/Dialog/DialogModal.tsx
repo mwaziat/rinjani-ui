@@ -77,7 +77,7 @@ export const DialogModal: React.FC<{ dialog: DialogItem }> = ({ dialog }) => {
         onClick={dialog.closeOnBackdrop !== false ? handleCancel : undefined}
       />
 
-      <div className={`${modalClasses} ${modalState}`}>
+      <div role="dialog" aria-modal="true" className={`${modalClasses} ${modalState}`}>
         {dialog.icon || icons[type]}
 
         {dialog.title && (

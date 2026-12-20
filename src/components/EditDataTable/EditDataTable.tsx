@@ -12,12 +12,14 @@ import { getLeafColumns } from './EditDataTable.utils'
 import { getSortKey, sortRows, toggleSortState } from '../TableSorting'
 import type { SortState } from '../TableSorting'
 import { useRinjaniLocale } from '../../i18n'
+import { useTableLayout } from '../../hooks/useTableLayout'
 
 export function EditDataTable<T>({
   data,
   columns,
   variant = 'default',
   color = 'primary',
+  size,
   toolbar,
   actionColumn,
   sorting,
@@ -25,12 +27,15 @@ export function EditDataTable<T>({
   loading = false,
   loadingVariant = 'spinner',
   scrolled = false,
+  maxHeight,
+  resizable = false,
   className = '',
   rowKey,
   emptyDisplay,
   rowSelection,
   contained = true,
 }: EditDataTableProps<T>) {
+  const effectiveSize = size ?? (variant === 'compact' ? 'xs' : 'sm')
   const { messages } = useRinjaniLocale()
   const tableContainerRef = useRef<HTMLDivElement>(null)
   const [isScrolledX, setIsScrolledX] = useState(false)
@@ -159,12 +164,25 @@ export function EditDataTable<T>({
   }
 
   const totalColumnsCount = leafColumns.length + (actionColumn ? 1 : 0) + (rowSelection ? 1 : 0)
+  const {
+    headerRefs,
+    selectionHeaderRef,
+    actionHeaderRef,
+    columnWidths,
+    stickyOffsets,
+    startResize,
+  } = useTableLayout(leafColumns.map((col) => col.sticky))
 
   const activeEditRows = tableData.filter(r => r.action.mode === 'edit' || r.action.mode === 'new')
 
   const containerClasses = contained
     ? `bg-white rounded-xl ${borderClass} shadow-sm w-full ${className}`
     : `w-full ${className}`
+
+  const isStickyHeader = Boolean(scrolled || maxHeight !== undefined)
+  const resolvedMaxHeight = maxHeight !== undefined
+    ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight)
+    : (scrolled ? '500px' : undefined)
 
   return (
     <div className={containerClasses}>
@@ -173,6 +191,7 @@ export function EditDataTable<T>({
         <EditToolbar
           config={{
             color,
+            size: effectiveSize,
             ...toolbar,
             onAdd: () => {
               pendingAddRef.current = true
@@ -237,16 +256,25 @@ export function EditDataTable<T>({
 
       <div
         ref={tableContainerRef}
-        className="w-full overflow-x-auto"
+        className={`w-full overflow-x-auto ${isStickyHeader ? 'overflow-y-auto' : ''}`}
+        style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className={`w-full text-left border-collapse`}>
           <EditTableHeader
             columns={columns}
+            leafColumns={leafColumns}
             {...(rowSelection ? { rowSelection } : {})}
             {...(actionColumn ? { actionColumn } : {})}
             color={color}
-            scrolled={scrolled}
+            scrolled={isStickyHeader}
             isScrolledX={isScrolledX}
+            resizable={resizable}
+            columnWidths={columnWidths}
+            stickyOffsets={stickyOffsets}
+            headerRefs={headerRefs}
+            selectionHeaderRef={selectionHeaderRef}
+            actionHeaderRef={actionHeaderRef}
+            onResizeStart={startResize}
             currentPadding={currentPadding}
             headerBorderClass={headerBorderClass}
             cellBorderClass={cellBorderClass}
@@ -310,7 +338,7 @@ export function EditDataTable<T>({
                               onChange={(e) => handleSelectRow(key, e.target.checked)}
                             />
                             <div className={`
-                              flex items-center justify-center border transition-all h-5 w-5 min-w-[20px] min-h-[20px] shrink-0 rounded-[4px]
+                              flex items-center justify-center border transition-all h-5 w-5 min-w-5 min-h-5 shrink-0 rounded-sm
                               ${isSelected ? checkboxColorClasses[color] : 'border-neutral-300 bg-white text-transparent group-hover:border-neutral-400'}
                             `}>
                               {isSelected && <CheckIcon size={14} className="text-white font-bold" />}
@@ -327,6 +355,9 @@ export function EditDataTable<T>({
                             <EditEditableCell
                               column={col}
                               rowState={rowState}
+                              size={effectiveSize}
+                              color={color}
+                              variant={variant}
                               onChange={(key, val) => {
                                 const rowKeyValue = rowState.action.key
                                 setTableData(prev => prev.map(r =>
@@ -349,11 +380,21 @@ export function EditDataTable<T>({
                           renderedCell = col.cell ? col.cell(rowState.edited, globalRowIndex) : (cellValue as React.ReactNode)
                         }
 
+                        const colWidth = columnWidths[colIndex] ?? col.width
+                        const stickyStyle: React.CSSProperties = col.sticky === 'left'
+                          ? { left: stickyOffsets.left[colIndex] ?? 0 }
+                          : col.sticky === 'right'
+                            ? { right: stickyOffsets.right[colIndex] ?? 0 }
+                            : {}
+                        const stickyClass = col.sticky
+                          ? `sticky z-10 bg-inherit ${col.sticky === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${col.sticky === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                          : ''
+
                         return (
                           <td
                             key={colIndex}
-                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
-                            style={{ width: col.width, minWidth: col.width, maxWidth: col.width }}
+                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
+                            style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
                           >
                             {renderedCell}
                           </td>
@@ -365,6 +406,7 @@ export function EditDataTable<T>({
                           <EditActionColumn
                             config={{ 
                               color, 
+                              size: effectiveSize,
                               ...actionColumn,
                               onDelete: async (row) => {
                                 if (actionColumn.onDelete) {
@@ -397,7 +439,7 @@ export function EditDataTable<T>({
       </div>
 
       {!loading && pagination && (
-        <EditPagination config={{ ...pagination, color }} />
+        <EditPagination config={{ size: effectiveSize, ...pagination, color }} />
       )}
     </div>
   )

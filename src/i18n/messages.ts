@@ -85,6 +85,9 @@ export const englishMessages: RinjaniMessages = {
   },
   dropzone: {
     noFileSelected: 'No file selected yet',
+    acceptedFormats: 'Accepted formats',
+    maxSize: 'Max size',
+    maxFiles: 'Max files',
   },
   alert: {
     close: 'Close alert',
@@ -181,6 +184,9 @@ export const indonesianMessages: RinjaniMessages = {
   },
   dropzone: {
     noFileSelected: 'Belum ada file yang dipilih',
+    acceptedFormats: 'Format diterima',
+    maxSize: 'Maks ukuran',
+    maxFiles: 'Maks file',
   },
   alert: {
     close: 'Tutup notifikasi',

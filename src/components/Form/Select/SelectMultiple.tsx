@@ -122,22 +122,34 @@ export const SelectMultiple = ({
       return
     }
 
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        event.stopImmediatePropagation()
+        setIsFocused(false)
+        setIsOpen(false)
+      }
+    }
+
     const update = () => setPortalPos(computePortalPos())
     update()
+    document.addEventListener('keydown', handleEscape, true)
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
 
     return () => {
+      document.removeEventListener('keydown', handleEscape, true)
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
   }, [isOpen])
 
-  const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
-    ? lastSelectedKeyRef.current
-    : selectedKeys[0]
-
   useEffect(() => {
+    const scrollSelectedKey = selectedKeys.includes(lastSelectedKeyRef.current ?? '')
+      ? lastSelectedKeyRef.current
+      : selectedKeys[0]
+
     if (!isOpen || !portalPos.isPositioned || scrollSelectedKey === undefined) {
       return
     }
@@ -147,7 +159,7 @@ export const SelectMultiple = ({
     })
 
     return () => window.cancelAnimationFrame(frameId)
-  }, [isOpen, options.length, portalPos.isPositioned, scrollSelectedKey])
+  }, [isOpen, options.length, portalPos.isPositioned, selectedKeys])
 
   const borderStyles = variant === 'line'
     ? (error
@@ -199,7 +211,7 @@ export const SelectMultiple = ({
 
           <div className="min-w-0 flex flex-1 flex-wrap gap-1.5">
             {selectedOptions.length === 0 && (
-              <span className="font-normal text-neutral-400">
+              <span className="min-w-0 flex-1 truncate font-normal text-neutral-400">
                 {floating ? (isFloating ? resolvedPlaceholder : '\u00a0') : resolvedPlaceholder}
               </span>
             )}
@@ -258,7 +270,7 @@ export const SelectMultiple = ({
           } as CSSProperties}
           className="overflow-hidden rounded-lg border-1.5 border-neutral-100 bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200"
         >
-          <div ref={optionsRef} className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
             {options.map((option) => {
               const isSelected = selectedKeys.includes(toOptionKey(option.value))
 

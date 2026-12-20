@@ -16,6 +16,7 @@ import {
 } from './Tree.styles'
 import { getNextPathIndexes, resolveHasChildren } from './Tree.utils'
 import { useRinjaniLocale } from '../../i18n'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 const TreeNodeItemComponent: React.FC<TreeNodeProps> = ({
   node,
@@ -46,6 +47,7 @@ const TreeNodeItemComponent: React.FC<TreeNodeProps> = ({
   siblingsHaveChildren,
 }) => {
   const { messages } = useRinjaniLocale()
+  const isMobile = useMediaQuery('mobile')
   const children = Array.isArray(node.children) ? node.children : []
   const hasChildren = resolveHasChildren(node, children)
   const reserveToggle = hasChildren || siblingsHaveChildren
@@ -70,22 +72,29 @@ const TreeNodeItemComponent: React.FC<TreeNodeProps> = ({
   const iconWidth = getIconWidth(size)
   const lineOffset = basePadding + iconWidth / 2 - 1
 
+  const indentStep = isMobile ? 12 : 24
+  const linedPadding = isMobile ? 10 : 16
+
   let rowStyle: React.CSSProperties = {}
   let childrenWrapperStyle: React.CSSProperties = {}
-  let rowClass = `group/row relative flex items-center justify-between transition-all cursor-pointer ${nodeSizeClass(size)} ${getRowStyle(variant, isActive, color)}`
+  let rowClass = `group/row relative flex items-start @lg:items-center gap-2 transition-all cursor-pointer ${nodeSizeClass(size)} ${getRowStyle(variant, isActive, color)}`
   let childrenWrapperClass = 'flex flex-col'
 
   if (variant === 'minimal') {
     rowClass += ` ${nodeRadiusClass(size)}`
-    rowStyle = { paddingLeft: `${visualLevel * 24 + basePadding}px` }
+    rowStyle = { paddingLeft: `${visualLevel * indentStep + basePadding}px` }
   } else if (variant === 'filled') {
     rowClass += ` ${nodeRadiusClass(size)} mb-1.5`
-    rowStyle = { marginLeft: `${visualLevel * 24}px` }
+    rowStyle = { marginLeft: `${visualLevel * indentStep}px` }
   } else if (variant === 'lined') {
     rowClass += ` ${nodeRadiusClass(size)}`
     childrenWrapperClass += ` border-l border-dashed ${lineColorClass(color)}`
-    childrenWrapperStyle = { marginLeft: `${lineOffset}px`, paddingLeft: '16px' }
+    childrenWrapperStyle = { marginLeft: `${lineOffset}px`, paddingLeft: `${linedPadding}px` }
   }
+
+  const visibleActions = nodeActions.filter((action: TreeActionConfig) =>
+    action.isVisible ? action.isVisible(node) : true,
+  )
 
   const toggleNode = () => {
     if (!hasChildren) return
@@ -141,36 +150,42 @@ const TreeNodeItemComponent: React.FC<TreeNodeProps> = ({
         className={`${rowClass} group-focus-visible/treeitem:ring-2 group-focus-visible/treeitem:ring-primary-400 ${isDragTarget ? 'ring-1 ring-primary-300 bg-primary-50/40' : ''}`}
         style={rowStyle}
       >
-        {variant === 'lined' && level > 0 && (
-          <div className={`absolute top-1/2 -translate-y-1/2 -left-4 w-4 border-t border-dashed ${lineColorClass(color)}`} />
+        {(reserveToggle || (variant === 'lined' && level > 0)) && (
+          <div className="relative flex shrink-0 items-center">
+            {variant === 'lined' && level > 0 && (
+              <div
+                className={`absolute top-1/2 -translate-y-1/2 border-t border-dashed ${lineColorClass(color)}`}
+                style={{ left: -(linedPadding + basePadding), width: linedPadding + basePadding }}
+              />
+            )}
+            {reserveToggle && (
+              <button
+                type="button"
+                aria-hidden={!hasChildren}
+                tabIndex={-1}
+                onClick={handleToggle}
+                className={`${iconButtonSizeClass(size)} flex items-center justify-center ${nodeRadiusClass(size)} transition-colors ${
+                  hasChildren
+                    ? isActive && variant === 'filled'
+                      ? 'text-white hover:bg-white/20'
+                      : 'text-neutral-400 hover:bg-neutral-200/50 hover:text-neutral-900'
+                    : 'opacity-0 pointer-events-none'
+                }`}
+              >
+                {isLoading ? (
+                  <LoaderIcon size={14} />
+                ) : isOpen ? (
+                  <ChevronDownIcon size={14} />
+                ) : (
+                  <ChevronRightIcon size={14} />
+                )}
+              </button>
+            )}
+          </div>
         )}
 
-        <div className="flex min-w-0 items-center gap-2">
-          {reserveToggle && (
-            <button
-              type="button"
-              aria-hidden={!hasChildren}
-              tabIndex={-1}
-              onClick={handleToggle}
-              className={`${iconButtonSizeClass(size)} flex items-center justify-center ${nodeRadiusClass(size)} transition-colors ${
-                hasChildren
-                  ? isActive && variant === 'filled'
-                    ? 'text-white hover:bg-white/20'
-                    : 'text-neutral-400 hover:bg-neutral-200/50 hover:text-neutral-900'
-                  : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              {isLoading ? (
-                <LoaderIcon size={14} />
-              ) : isOpen ? (
-                <ChevronDownIcon size={14} />
-              ) : (
-                <ChevronRightIcon size={14} />
-              )}
-            </button>
-          )}
-
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 flex-col @lg:flex-row @lg:items-center @lg:justify-between gap-1 @lg:gap-2">
+          <div className={`flex min-w-0 items-center gap-2.5 ${iconButtonSizeClass(size).replace(/w-\S+/g, '').trim()}`}>
             {node.icon && (
               <div className={`transition-colors ${isActive && variant === 'filled' ? 'text-white/80' : 'text-neutral-400 group-hover/row:text-neutral-600'}`}>
                 {node.icon}
@@ -189,30 +204,30 @@ const TreeNodeItemComponent: React.FC<TreeNodeProps> = ({
               </span>
             )}
           </div>
-        </div>
 
-        <div className={`ml-2 flex shrink-0 items-center gap-1 transition-opacity ${actionsOnHover ? 'opacity-0 group-hover/row:opacity-100 focus-within:opacity-100' : 'opacity-100'}`}>
-          {renderNodeRight && <div className="mr-1">{renderNodeRight(node)}</div>}
-          {nodeActions
-            .filter((action: TreeActionConfig) => (action.isVisible ? action.isVisible(node) : true))
-            .map((action: TreeActionConfig) => (
-              <button
-                key={action.key || action.label || action.title}
-                type="button"
-                tabIndex={-1}
-                title={action.title || action.label}
-                disabled={action.isDisabled?.(node) === true}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  action.onClick?.(node)
-                }}
-                className={`tree-action-btn ${iconButtonSizeClass(size)} ${nodeRadiusClass(size)} transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                  isActive && variant === 'filled' ? 'text-white hover:bg-white/20' : action.className || actionColorClass(color)
-                }`}
-              >
-                <span className="flex items-center justify-center">{action.icon}</span>
-              </button>
-            ))}
+          {(renderNodeRight || visibleActions.length > 0) && (
+            <div className={`flex flex-wrap shrink-0 items-center gap-1 transition-opacity ${actionsOnHover ? 'opacity-100 @lg:opacity-0 @lg:group-hover/row:opacity-100 @lg:focus-within:opacity-100' : 'opacity-100'}`}>
+              {renderNodeRight && <div className="mr-1">{renderNodeRight(node)}</div>}
+              {visibleActions.map((action: TreeActionConfig) => (
+                <button
+                  key={action.key || action.label || action.title}
+                  type="button"
+                  tabIndex={-1}
+                  title={action.title || action.label}
+                  disabled={action.isDisabled?.(node) === true}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    action.onClick?.(node)
+                  }}
+                  className={`tree-action-btn ${iconButtonSizeClass(size)} ${nodeRadiusClass(size)} transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    isActive && variant === 'filled' ? 'text-white hover:bg-white/20' : action.className || actionColorClass(color)
+                  }`}
+                >
+                  <span className="flex items-center justify-center">{action.icon}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

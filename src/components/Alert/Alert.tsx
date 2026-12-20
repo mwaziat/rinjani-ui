@@ -10,7 +10,6 @@ import {
   InfoIcon 
 } from '../Icons/status'
 import { XIcon, MinusIcon, PlusIcon as ExpandIcon } from '../Icons/action'
-import { FEEDBACK_Z_INDEX } from '../../utils/layers'
 import { useRinjaniLocale } from '../../i18n'
 
 /**
@@ -105,7 +104,7 @@ export const Alert: React.FC<AlertProps> = ({
   const iconColor = variant === 'filled' ? 'text-white' : ''
 
   return (
-    <div className={`${baseAlertClasses} ${isMinimized ? 'p-3 items-center' : 'p-4'} ${currentStyles} ${className}`} style={{ zIndex: FEEDBACK_Z_INDEX }}>
+    <div className={`${baseAlertClasses} ${isMinimized ? 'p-3 items-center' : 'p-4'} ${currentStyles} ${className}`}>
       {showIcon && (
         <div className={`shrink-0 mt-0.5 ${iconColor}`}>
           {renderedIcon}

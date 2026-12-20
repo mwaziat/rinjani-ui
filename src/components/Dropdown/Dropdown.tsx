@@ -53,6 +53,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
   })
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const pointerDownInsideRef = useRef(false)
   const generatedId = useId()
   const dropdownId = id || generatedId
 
@@ -62,6 +63,11 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
     }
 
     const handlePointerDown = (event: MouseEvent) => {
+      if (pointerDownInsideRef.current) {
+        pointerDownInsideRef.current = false
+        return
+      }
+
       const target = event.target as Node
 
       if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) {
@@ -81,6 +87,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
     document.addEventListener('keydown', handleEscape)
 
     return () => {
+      pointerDownInsideRef.current = false
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleEscape)
     }
@@ -204,6 +211,9 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
       {isOpen && createPortal(
         <div
           ref={contentRef}
+          onMouseDownCapture={() => {
+            pointerDownInsideRef.current = true
+          }}
           className={`fixed rounded-xl border border-neutral-200 bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200 ${classNameList}`}
           style={{
             top: contentPosition.top,

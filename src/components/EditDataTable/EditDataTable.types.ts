@@ -31,6 +31,14 @@ export type EditRowUpdater<T> = T | ((prev: T) => T)
  */
 export type EditRowStateUpdater<T> = EditTableRowState<T> | ((prev: EditTableRowState<T>) => EditTableRowState<T>)
 
+export interface EditComponentContext {
+  size: EditComponentSize
+  color: EditTableColor
+  variant: EditTableVariant
+  label?: string
+  placeholder?: string
+}
+
 export interface EditColumnDef<T> {
   header: React.ReactNode
   accessorKey?: keyof T
@@ -47,10 +55,18 @@ export interface EditColumnDef<T> {
   /** Optional value used by local sorting when it differs from accessorKey. */
   sortValue?: (row: T) => unknown
   align?: 'left' | 'center' | 'right'
+  sticky?: 'left' | 'right'
+  resizable?: boolean
   columns?: EditColumnDef<T>[]
   editable?: boolean
   options?: { label: string; value: string | number }[]
-  editComponent?: (value: unknown, onChange: (val: unknown) => void, rowState: EditTableRowState<T>, onRowChange: (row: EditRowUpdater<T>) => void) => React.ReactNode
+  editComponent?: (
+    value: unknown,
+    onChange: (val: unknown) => void,
+    rowState: EditTableRowState<T>,
+    onRowChange: (row: EditRowUpdater<T>) => void,
+    context: EditComponentContext,
+  ) => React.ReactNode
 }
 
 export type EditComponentVariant = 'filled' | 'outlined' | 'soft' | 'text'
@@ -79,6 +95,7 @@ export interface EditToolbarConfig<T> {
   size?: EditComponentSize
   sortOrder?: string[]
   customElements?: React.ReactNode | React.ReactNode[]
+  customToolbar?: React.ReactNode
 }
 
 export interface EditActionColumnConfig<T> {
@@ -128,6 +145,7 @@ export interface EditDataTableProps<T> {
   columns: EditColumnDef<T>[]
   variant?: EditTableVariant
   color?: EditTableColor
+  size?: EditComponentSize
   toolbar?: EditToolbarConfig<T>
   actionColumn?: EditActionColumnConfig<T>
   sorting?: SortingConfig
@@ -137,6 +155,8 @@ export interface EditDataTableProps<T> {
   loading?: boolean
   loadingVariant?: 'spinner' | 'skeleton'
   scrolled?: boolean
+  maxHeight?: string | number
+  resizable?: boolean
   className?: string
   rowKey: (row: T) => string
   emptyDisplay?: React.ReactNode
@@ -151,11 +171,19 @@ export interface EditHeaderCell<T> {
 
 export interface EditTableHeaderProps<T> {
   columns: EditColumnDef<T>[]
+  leafColumns: EditColumnDef<T>[]
   rowSelection?: EditRowSelectionConfig
   actionColumn?: EditActionColumnConfig<T>
   color: string
   scrolled: boolean
   isScrolledX: boolean
+  resizable?: boolean
+  columnWidths: Record<number, number>
+  stickyOffsets: { left: Record<number, number>; right: Record<number, number> }
+  headerRefs: React.MutableRefObject<Array<HTMLTableCellElement | null>>
+  selectionHeaderRef: React.MutableRefObject<HTMLTableCellElement | null>
+  actionHeaderRef: React.MutableRefObject<HTMLTableCellElement | null>
+  onResizeStart: (colIndex: number, event: React.MouseEvent<HTMLSpanElement>) => void
   currentPadding: string
   headerBorderClass: string
   cellBorderClass: string
@@ -181,6 +209,9 @@ export interface EditTableLoadingProps<T> {
 export interface EditEditableCellProps<T> {
   column: EditColumnDef<T>
   rowState: EditTableRowState<T>
+  size?: EditComponentSize
+  color?: EditTableColor
+  variant?: EditTableVariant
   onChange: (key: keyof T, value: unknown) => void
   onRowChange: (row: EditRowUpdater<T>) => void
 }

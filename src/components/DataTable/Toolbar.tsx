@@ -32,6 +32,7 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
     size = 'sm',
     sortOrder = ['search', 'add', 'refresh', 'editAll', 'deleteAll'],
     customElements,
+    customToolbar,
   } = config
   const resolvedSearchPlaceholder = searchPlaceholder ?? messages.dataTable.searchPlaceholder
 
@@ -86,14 +87,18 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
     }
   }
 
+  if (customToolbar !== undefined) {
+    return <>{customToolbar}</>
+  }
+
   return (
-    <div className="flex flex-col sm:flex-row! justify-between items-start sm:items-center! p-5 gap-4">
-      <div className="min-w-0 flex-1 w-full sm:w-auto!">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-between items-center px-3 py-4 sm:p-5 gap-4">
+      <div className="min-w-0 sm:min-w-52 flex-1 w-full sm:w-auto text-center sm:text-left empty:hidden">
         {title && <h3 className="text-lg font-bold text-neutral-800">{title}</h3>}
         {description && <p className="text-sm text-neutral-500 mt-0.5">{description}</p>}
       </div>
 
-      <div className="flex flex-wrap gap-3 items-center w-full sm:w-auto! justify-start sm:justify-end!">
+      <div className="flex flex-wrap gap-3 items-center w-full sm:w-auto justify-center sm:justify-start">
         {sortOrder.map(key => {
           if (key === 'search') {
             return showSearch && (
@@ -185,7 +190,7 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
 
           if (customElementsMap[key]) {
             return (
-              <div key={key} className="shrink-0">
+              <div key={key} className="min-w-0 max-w-full shrink-0">
                 {customElementsMap[key]}
               </div>
             )
@@ -197,7 +202,7 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
         {Object.keys(customElementsMap).map(key => {
           if (!sortOrder.includes(key)) {
             return (
-              <div key={key} className="shrink-0">
+              <div key={key} className="min-w-0 max-w-full shrink-0">
                 {customElementsMap[key]}
               </div>
             )

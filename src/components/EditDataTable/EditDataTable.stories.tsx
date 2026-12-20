@@ -465,3 +465,173 @@ export const GroupedHeaders: Story = {
     )
   }
 }
+
+export const CompactVariantAndSizeOverride: Story = {
+  render: () => {
+    const compactColumns: EditColumnDef<UserData>[] = [
+      {
+        header: 'No.',
+        width: '60px',
+        align: 'center',
+        cell: (_, index) => <span className="text-neutral-500 font-medium">{index + 1}</span>,
+      },
+      {
+        header: 'Full Name',
+        accessorKey: 'name',
+        editable: true,
+        editComponent: (value, onChange, _rowState, _onRowChange, { size, color, placeholder }) => (
+          <InputField
+            value={value as string}
+            onChange={(e) => onChange(e.target.value)}
+            size={size}
+            color={color}
+            placeholder={placeholder}
+          />
+        ),
+      },
+      {
+        header: 'Department',
+        accessorKey: 'department',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Role',
+        accessorKey: 'role',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Admin', label: 'Admin' },
+          { value: 'Editor', label: 'Editor' },
+          { value: 'Viewer', label: 'Viewer' },
+        ],
+      },
+    ]
+
+    return (
+      <div className="space-y-6">
+        <TableWrapper
+          variant="compact"
+          columns={compactColumns}
+          toolbar={{
+            title: 'Compact Variant (Auto XS)',
+            description: 'All inputs, buttons, action column, and pagination automatically inherit xs.',
+            showSearch: true,
+            showAdd: true,
+            showEditAll: true,
+            showSaveAll: true,
+            showRefresh: true,
+          }}
+        />
+        <TableWrapper
+          variant="compact"
+          columns={compactColumns}
+          pagination={{ size: 'lg' }}
+          toolbar={{
+            title: 'Compact Variant + Pagination LG Override',
+            description: 'Only pagination is overridden to lg while cells, toolbar, and actions remain xs.',
+            showSearch: true,
+            showAdd: true,
+            showRefresh: true,
+          }}
+        />
+      </div>
+    )
+  },
+}
+
+export const StickyHeader: Story = {
+  render: () => (
+    <TableWrapper
+      scrolled
+      maxHeight={320}
+      initialLimit={20}
+      toolbar={{
+        title: 'Sticky Header Editable (320px)',
+        description: 'Scroll vertically inside the table body to keep headers pinned.',
+        showSearch: true,
+        showAdd: true,
+      }}
+    />
+  ),
+}
+
+export const StickyAndResizableColumns: Story = {
+  render: () => {
+    const wideColumns: EditColumnDef<UserData>[] = [
+      {
+        header: 'No.',
+        width: '64px',
+        align: 'center',
+        sticky: 'left',
+        resizable: false,
+        cell: (_, index) => <span className="text-neutral-500 font-medium">{index + 1}</span>,
+      },
+      {
+        header: 'Full Name',
+        accessorKey: 'name',
+        width: '220px',
+        sticky: 'left',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Department',
+        accessorKey: 'department',
+        width: '200px',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Email',
+        accessorKey: 'email',
+        width: '260px',
+        editable: true,
+        type: 'string',
+      },
+      {
+        header: 'Role',
+        accessorKey: 'role',
+        width: '180px',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Admin', label: 'Admin' },
+          { value: 'Editor', label: 'Editor' },
+          { value: 'Viewer', label: 'Viewer' },
+        ],
+      },
+      {
+        header: 'Status',
+        accessorKey: 'status',
+        width: '160px',
+        align: 'center',
+        editable: true,
+        type: 'select',
+        options: [
+          { value: 'Active', label: 'Active' },
+          { value: 'Inactive', label: 'Inactive' },
+          { value: 'Pending', label: 'Pending' },
+        ],
+      },
+    ]
+
+    return (
+      <div className="max-w-3xl">
+        <TableWrapper
+          columns={wideColumns}
+          variant="bordered"
+          resizable
+          scrolled
+          maxHeight={360}
+          toolbar={{
+            title: 'Sticky & Resizable Editable Columns',
+            description: 'Drag column header edges to resize; No. and Full Name stay pinned left.',
+            showSearch: true,
+            showAdd: true,
+          }}
+        />
+      </div>
+    )
+  },
+}

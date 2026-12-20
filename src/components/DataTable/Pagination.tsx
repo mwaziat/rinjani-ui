@@ -1,6 +1,7 @@
 import React from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../Icons'
 import { useRinjaniLocale } from '../../i18n'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import type { PaginationConfig } from './DataTable.types'
 import { sizeClasses, selectSizeClasses, radiusBySize, activeVariants, selectColorMap, iconSizeClasses } from './DataTable.styles'
 import { getPageNumbers } from './DataTable.utils'
@@ -10,6 +11,7 @@ interface PaginationProps {
 }
 
 export const Pagination = ({ config }: PaginationProps) => {
+  const isCompact = useMediaQuery('compact')
   const { messages } = useRinjaniLocale()
   const {
     page,
@@ -53,7 +55,7 @@ export const Pagination = ({ config }: PaginationProps) => {
       : 'border border-transparent bg-neutral-100'
 
   return (
-    <div className="flex flex-col lg:flex-row justify-between items-center p-5 text-sm text-neutral-500 border-t border-neutral-100 gap-4">
+    <div className="flex flex-col lg:flex-row justify-between items-center px-3 py-4 sm:p-5 text-sm text-neutral-500 border-t border-neutral-100 gap-4">
       <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
         <div>
           {messages.dataTable.showing} <span className="font-medium text-neutral-900">{totalItems === 0 ? 0 : startItem}</span> {messages.dataTable.to} <span className="font-medium text-neutral-900">{endItem}</span> {messages.dataTable.of} <span className="font-medium text-neutral-900">{totalItems}</span> {messages.dataTable.results}
@@ -72,7 +74,7 @@ export const Pagination = ({ config }: PaginationProps) => {
         </div>
       </div>
 
-      <div className="flex gap-1">
+      <div className="flex flex-wrap justify-center gap-1">
         <button
           onClick={() => handlePageChange(page - 1)}
           disabled={page === 1}
@@ -82,7 +84,7 @@ export const Pagination = ({ config }: PaginationProps) => {
           <ChevronLeftIcon size={currentIconSize} />
         </button>
 
-        {getPageNumbers(page, totalPages).map((p, idx) => (
+        {getPageNumbers(page, totalPages, isCompact).map((p, idx) => (
           p === '...' ? (
             <span key={`dots-${idx}`} className={`flex items-center justify-center text-neutral-400 ${currentSizeClass}`}>...</span>
           ) : (

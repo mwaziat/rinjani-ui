@@ -38,6 +38,7 @@ export function EditToolbar<T>({ config, selectedRowKeys = [], activeEditRows = 
     size = 'sm',
     sortOrder = ['search', 'add', 'refresh', 'editAll', 'deleteAll'],
     customElements,
+    customToolbar,
   } = config
   const resolvedSearchPlaceholder = searchPlaceholder ?? messages.editDataTable.searchPlaceholder
 
@@ -90,14 +91,18 @@ export function EditToolbar<T>({ config, selectedRowKeys = [], activeEditRows = 
     }
   }
 
+  if (customToolbar !== undefined) {
+    return <>{customToolbar}</>
+  }
+
   return (
-    <div className="flex flex-col sm:flex-row! justify-between items-start sm:items-center! p-5 gap-4">
-      <div className="min-w-0 flex-1 w-full sm:w-auto!">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-between items-center px-3 py-4 sm:p-5 gap-4">
+      <div className="min-w-0 sm:min-w-52 flex-1 w-full sm:w-auto text-center sm:text-left empty:hidden">
         {title && <h3 className="text-lg font-bold text-neutral-800">{title}</h3>}
         {description && <p className="text-sm text-neutral-500 mt-0.5">{description}</p>}
       </div>
 
-      <div className="flex flex-wrap gap-3 items-center w-full sm:w-auto! justify-start sm:justify-end!">
+      <div className="flex flex-wrap gap-3 items-center w-full sm:w-auto justify-center sm:justify-start">
         {sortOrder.map(key => {
           if (key === 'search') {
             return showSearch && (
