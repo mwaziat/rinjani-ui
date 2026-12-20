@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import type { TooltipProps, ContentPosition } from './Tooltip.types'
 import { baseTooltipStyles, getTooltipArrowStyle, radiusBySize, sizes, variants, maxWidths } from './Tooltip.styles'
 import { clampPosition, getArrowOffset, getOverflowScore, getPlacementCandidates, getPositionForPlacement } from './Tooltip.utils'
+import { TOOLTIP_Z_INDEX } from '../../utils/layers'
 
 /**
  * A small pop-up box that appears when hovering or focusing on an element.
@@ -151,6 +152,7 @@ export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(({
           style={{
             top: contentPosition.top,
             left: contentPosition.left,
+            zIndex: TOOLTIP_Z_INDEX,
             visibility: contentPosition.isPositioned ? 'visible' : 'hidden',
             maxWidth: resolvedMaxWidth,
             whiteSpace: maxWidth ? 'normal' : 'nowrap',

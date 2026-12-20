@@ -31,13 +31,18 @@ export class NativeDateAdapter implements DateAdapter<Date> {
     const month = value.getMonth() + 1
     const year = value.getFullYear()
     const pad = (number: number): string => number.toString().padStart(2, '0')
-    const months = this.getMonthsShort()
+    const monthsShort = this.getMonthsShort()
+    const monthsFull = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ]
 
-    return formatString.replace(/YYYY|YY|MMM|MM|M|DD|D/g, (token) => {
+    return formatString.replace(/YYYY|YY|MMMM|MMM|MM|M|DD|D/g, (token) => {
       switch (token) {
         case 'YYYY': return year.toString()
         case 'YY': return year.toString().slice(-2)
-        case 'MMM': return months[value.getMonth()] ?? ''
+        case 'MMMM': return monthsFull[value.getMonth()] ?? ''
+        case 'MMM': return monthsShort[value.getMonth()] ?? ''
         case 'MM': return pad(month)
         case 'M': return month.toString()
         case 'DD': return pad(date)
@@ -54,9 +59,17 @@ export class NativeDateAdapter implements DateAdapter<Date> {
   }
 
   addMonths(value: Date, amount: number): Date {
-    const nextValue = new Date(value.getTime())
-    nextValue.setMonth(nextValue.getMonth() + amount)
-    return nextValue
+    const targetMonth = new Date(value.getFullYear(), value.getMonth() + amount, 1)
+    const maxDay = this.getDaysInMonth(targetMonth)
+    return new Date(
+      targetMonth.getFullYear(),
+      targetMonth.getMonth(),
+      Math.min(value.getDate(), maxDay),
+      value.getHours(),
+      value.getMinutes(),
+      value.getSeconds(),
+      value.getMilliseconds(),
+    )
   }
 
   addYears(value: Date, amount: number): Date {
@@ -66,9 +79,17 @@ export class NativeDateAdapter implements DateAdapter<Date> {
   }
 
   setMonth(value: Date, month: number): Date {
-    const nextValue = new Date(value.getTime())
-    nextValue.setMonth(month)
-    return nextValue
+    const targetMonth = new Date(value.getFullYear(), month, 1)
+    const maxDay = this.getDaysInMonth(targetMonth)
+    return new Date(
+      targetMonth.getFullYear(),
+      targetMonth.getMonth(),
+      Math.min(value.getDate(), maxDay),
+      value.getHours(),
+      value.getMinutes(),
+      value.getSeconds(),
+      value.getMilliseconds(),
+    )
   }
 
   setYear(value: Date, year: number): Date {

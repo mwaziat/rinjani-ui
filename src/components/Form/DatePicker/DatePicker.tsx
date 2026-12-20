@@ -7,7 +7,7 @@ import { useIsHydrated } from '../../../hooks/useIsHydrated'
 import type { DateAdapter, DatePickerProps, DatePickerView } from './DatePicker.types'
 import { NativeDateAdapter } from './NativeDateAdapter'
 import { colorMap, lineActive, textSizeMap, labelSizeMap, floatingActiveSizeMap, sizeMap, radiusMap, datePickerPopoverClasses, datePickerPopoverStyle, iconSizeMap, clearIconSizeMap } from './DatePicker.styles'
-import { DEFAULT_DATE_PICKER_VIEWS, getAdapterDate, getCalendarDays, getDatePickerFormat, getDatePickerPopoverPosition, getInitialDatePickerView, isDateDisabled } from './DatePicker.utils'
+import { DEFAULT_DATE_PICKER_VIEWS, computeDatePickerPopoverPosition, getAdapterDate, getCalendarDays, getDatePickerFormat, getInitialDatePickerView, isDateDisabled, type DatePickerPopoverPosition } from './DatePicker.utils'
 
 const nativeDateAdapter = new NativeDateAdapter()
 
@@ -58,7 +58,7 @@ export function DatePicker<T = Date>({
   const [uncontrolledValue, setUncontrolledValue] = useState<T | null>(null)
   const [viewDate, setViewDate] = useState<T | null>(() => getAdapterDate(adapter, value))
   const [currentView, setCurrentView] = useState<DatePickerView>(() => getInitialDatePickerView(views))
-  const [popoverPosition, setPopoverPosition] = useState<ReturnType<typeof getDatePickerPopoverPosition> | null>(null)
+  const [popoverPosition, setPopoverPosition] = useState<DatePickerPopoverPosition>({ top: 0, left: 0, isPositioned: false })
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -72,12 +72,6 @@ export function DatePicker<T = Date>({
   const isFloating = floating && (isFocused || hasValue || isOpen)
   const selectedFormat = getDatePickerFormat(views, format)
 
-  const updatePopoverPosition = (): void => {
-    if (triggerRef.current !== null) {
-      setPopoverPosition(getDatePickerPopoverPosition(triggerRef.current.getBoundingClientRect()))
-    }
-  }
-
   const openPicker = (): void => {
     if (!canMutate) {
       return
@@ -85,10 +79,10 @@ export function DatePicker<T = Date>({
 
     const nextViewDate = getAdapterDate(adapter, currentValue)
     if (nextViewDate !== null) {
-      setViewDate(nextViewDate)
+      setViewDate(adapter.startOfMonth(nextViewDate))
     }
     setCurrentView(getInitialDatePickerView(views))
-    updatePopoverPosition()
+    setPopoverPosition({ top: 0, left: 0, isPositioned: false })
     setIsFocused(true)
     setIsOpen(true)
   }
@@ -96,7 +90,7 @@ export function DatePicker<T = Date>({
   const closePicker = useCallback((): void => {
     setIsOpen(false)
     setIsFocused(false)
-    setPopoverPosition(null)
+    setPopoverPosition({ top: 0, left: 0, isPositioned: false })
   }, [])
 
   const emitChange = (nextValue: T | null): void => {
@@ -127,14 +121,21 @@ export function DatePicker<T = Date>({
         closePicker()
       }
     }
-    window.addEventListener('resize', updatePopoverPosition)
-    window.addEventListener('scroll', updatePopoverPosition, true)
+    const updatePosition = (): void => {
+      if (triggerRef.current !== null && popoverRef.current !== null) {
+        setPopoverPosition(computeDatePickerPopoverPosition(triggerRef.current, popoverRef.current))
+      }
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
 
     return () => {
-      window.removeEventListener('resize', updatePopoverPosition)
-      window.removeEventListener('scroll', updatePopoverPosition, true)
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
       document.removeEventListener('mousedown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
@@ -281,8 +282,22 @@ export function DatePicker<T = Date>({
         </div>
       </div>
       {error !== undefined && <div className="mt-1.5 flex items-center gap-1.5 pl-1 text-[10px] font-semibold uppercase tracking-wider text-danger-500" role="alert"><AlertCircleIcon size={12} aria-hidden="true" />{error}</div>}
-      {isHydrated && isOpen && popoverPosition !== null && createPortal(
-        <div ref={popoverRef} role="dialog" aria-modal="false" className={datePickerPopoverClasses} style={{ position: 'fixed', ...datePickerPopoverStyle, ...popoverPosition }}>
+      {isHydrated && isOpen && createPortal(
+        <div
+          ref={popoverRef}
+          role="dialog"
+          aria-modal="false"
+          className={datePickerPopoverClasses}
+          style={{
+            position: 'fixed',
+            ...datePickerPopoverStyle,
+            top: popoverPosition.top,
+            left: popoverPosition.left,
+            width: 300,
+            visibility: popoverPosition.isPositioned ? 'visible' : 'hidden',
+            pointerEvents: popoverPosition.isPositioned ? 'auto' : 'none',
+          }}
+        >
           {currentView === 'day' && renderDays()}
           {currentView === 'month' && renderMonths()}
           {currentView === 'year' && renderYears()}

@@ -1,13 +1,13 @@
 import type { DateAdapter, DatePickerView } from './DatePicker.types'
+import { clampPosition, getOverflowScore, getPositionForPlacement } from '../../Dropdown/Dropdown.utils'
 
 /**
  * Positioning information for the DatePicker popover.
  */
 export interface DatePickerPopoverPosition {
-  top?: number
-  bottom?: number
+  top: number
   left: number
-  maxWidth: number
+  isPositioned: boolean
 }
 
 /**
@@ -51,6 +51,33 @@ export const getDatePickerFormat = (views: readonly DatePickerView[], providedFo
   return 'DD MMM YYYY'
 }
 
+export const computeDatePickerPopoverPosition = (
+  triggerEl: HTMLElement,
+  contentEl: HTMLElement,
+  offset: number = DATE_PICKER_VIEWPORT_GAP,
+): DatePickerPopoverPosition => {
+  const triggerRect = triggerEl.getBoundingClientRect()
+  const contentRect = contentEl.getBoundingClientRect()
+  const candidates = ['bottom-start', 'bottom-end', 'top-start', 'top-end'] as const
+
+  const best = candidates
+    .map((candidate) => {
+      const raw = getPositionForPlacement(triggerRect, contentRect, candidate, offset)
+      return {
+        raw,
+        overflowScore: getOverflowScore(raw.top, raw.left, contentRect),
+      }
+    })
+    .sort((a, b) => a.overflowScore - b.overflowScore)[0]
+
+  if (!best) {
+    return { top: triggerRect.bottom + offset, left: triggerRect.left, isPositioned: true }
+  }
+
+  const clamped = clampPosition(best.raw.top, best.raw.left, contentRect)
+  return { top: clamped.top, left: clamped.left, isPositioned: true }
+}
+
 /**
  * Calculates whether the popover should open upwards or downwards
  * based on available screen space, and returns the computed CSS coordinates.
@@ -62,14 +89,15 @@ export const getDatePickerPopoverPosition = (triggerRect: DOMRect, popoverWidth:
   const spaceBelow = viewportHeight - triggerRect.bottom - DATE_PICKER_VIEWPORT_GAP
   const spaceAbove = triggerRect.top - DATE_PICKER_VIEWPORT_GAP
   const shouldOpenUpward = spaceBelow < popoverHeight && spaceAbove > spaceBelow
+  const top = shouldOpenUpward
+    ? Math.max(DATE_PICKER_VIEWPORT_GAP, triggerRect.top - popoverHeight - DATE_PICKER_VIEWPORT_GAP)
+    : triggerRect.bottom + DATE_PICKER_VIEWPORT_GAP
   const left = Math.max(
     DATE_PICKER_VIEWPORT_GAP,
     Math.min(triggerRect.left, viewportWidth - popoverWidth - DATE_PICKER_VIEWPORT_GAP),
   )
 
-  return shouldOpenUpward
-    ? { bottom: viewportHeight - triggerRect.top + DATE_PICKER_VIEWPORT_GAP, left, maxWidth: popoverWidth }
-    : { top: triggerRect.bottom + DATE_PICKER_VIEWPORT_GAP, left, maxWidth: popoverWidth }
+  return { top, left, isPositioned: true }
 }
 
 /**
