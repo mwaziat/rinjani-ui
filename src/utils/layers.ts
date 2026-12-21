@@ -5,3 +5,29 @@ export const NOTIFICATION_Z_INDEX = 2_147_483_000
 export const LIGHTBOX_Z_INDEX = 2_147_483_500
 export const TOOLTIP_Z_INDEX = 2_147_483_600
 export const FORM_POPOVER_Z_INDEX = 1_000_000
+
+let overlayZIndexSeed = MODAL_Z_INDEX
+let bodyScrollLockCount = 0
+let previousBodyOverflow = ''
+
+export const getNextOverlayZIndex = (): number => {
+  overlayZIndexSeed += 2
+  return overlayZIndexSeed
+}
+
+export const acquireBodyScrollLock = (): void => {
+  if (typeof document === 'undefined') return
+  if (bodyScrollLockCount === 0) {
+    previousBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+  bodyScrollLockCount += 1
+}
+
+export const releaseBodyScrollLock = (): void => {
+  if (typeof document === 'undefined') return
+  bodyScrollLockCount = Math.max(0, bodyScrollLockCount - 1)
+  if (bodyScrollLockCount === 0) {
+    document.body.style.overflow = previousBodyOverflow
+  }
+}
