@@ -8,6 +8,7 @@ import type { DropdownProps, DropdownContentPosition } from './Dropdown.types'
 
 import { baseStyles, getDropdownArrowStyle, sizes, radiusBySize, variants } from './Dropdown.styles'
 import { VIEWPORT_PADDING, getArrowOffset, getPlacementCandidates, getPositionForPlacement, getOverflowScore, clampPosition } from './Dropdown.utils'
+import { FORM_POPOVER_Z_INDEX } from '../../utils/layers'
 
 /**
  * A highly versatile Dropdown menu component with smart positioning.
@@ -79,17 +80,19 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
         setIsOpen(false)
       }
     }
 
     document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleEscape)
+    document.addEventListener('keydown', handleEscape, true)
 
     return () => {
       pointerDownInsideRef.current = false
       document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleEscape)
+      document.removeEventListener('keydown', handleEscape, true)
     }
   }, [isOpen])
 
@@ -221,7 +224,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
             maxWidth: `calc(100vw - ${VIEWPORT_PADDING * 2}px)`,
             visibility: contentPosition.isPositioned ? 'visible' : 'hidden',
             pointerEvents: contentPosition.isPositioned ? 'auto' : 'none',
-            zIndex: 160,
+            zIndex: FORM_POPOVER_Z_INDEX,
           } as CSSProperties}
           role="menu"
           aria-labelledby={dropdownId}

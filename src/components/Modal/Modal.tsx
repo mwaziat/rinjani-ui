@@ -5,7 +5,15 @@ import { createPortal } from 'react-dom'
 import type { ModalProps } from './Modal.types'
 import { sizeClasses } from './Modal.styles'
 import { useIsHydrated } from '../../hooks/useIsHydrated'
-import { acquireBodyScrollLock, getNextOverlayZIndex, MODAL_Z_INDEX, releaseBodyScrollLock } from '../../utils/layers'
+import {
+  acquireBodyScrollLock,
+  getNextOverlayZIndex,
+  isTopOverlay,
+  MODAL_Z_INDEX,
+  pushOverlay,
+  releaseBodyScrollLock,
+  removeOverlay,
+} from '../../utils/layers'
 
 /**
  * A highly customizable modal dialog component.
@@ -70,11 +78,22 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
   }, [isOpen, scrollMode])
 
   useEffect(() => {
+    if (!isOpen) return
+
+    const overlayId = Symbol('modal')
+    pushOverlay(overlayId)
+
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented && isTopOverlay(overlayId)) {
+        e.preventDefault()
+        onClose()
+      }
     }
-    if (isOpen) window.addEventListener('keydown', handleEsc)
-    return () => window.removeEventListener('keydown', handleEsc)
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      window.removeEventListener('keydown', handleEsc)
+      removeOverlay(overlayId)
+    }
   }, [isOpen, onClose])
 
 
@@ -105,8 +124,10 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
       />
 
       <div ref={alignRef} className={alignClasses} style={{ zIndex: baseZIndex.current + 1 }}>
-        <div 
+        <div
           ref={ref}
+          role="dialog"
+          aria-modal="true"
           className={`relative w-full bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'} ${sizeClasses[size]} ${modalHeightClasses} ${className}`}
         >
           {children}

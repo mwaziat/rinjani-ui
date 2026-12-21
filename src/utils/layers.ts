@@ -9,10 +9,30 @@ export const FORM_POPOVER_Z_INDEX = 1_000_000
 let overlayZIndexSeed = MODAL_Z_INDEX
 let bodyScrollLockCount = 0
 let previousBodyOverflow = ''
+const overlayStack: symbol[] = []
 
 export const getNextOverlayZIndex = (): number => {
   overlayZIndexSeed += 2
   return overlayZIndexSeed
+}
+
+export const pushOverlay = (id: symbol): void => {
+  const index = overlayStack.indexOf(id)
+  if (index !== -1) {
+    overlayStack.splice(index, 1)
+  }
+  overlayStack.push(id)
+}
+
+export const removeOverlay = (id: symbol): void => {
+  const index = overlayStack.indexOf(id)
+  if (index !== -1) {
+    overlayStack.splice(index, 1)
+  }
+}
+
+export const isTopOverlay = (id: symbol): boolean => {
+  return overlayStack.length > 0 && overlayStack[overlayStack.length - 1] === id
 }
 
 export const acquireBodyScrollLock = (): void => {

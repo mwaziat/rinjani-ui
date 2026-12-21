@@ -57,7 +57,7 @@ export const EditPagination = ({ config }: EditPaginationProps) => {
 
   return (
     <div className="flex flex-col lg:flex-row justify-between items-center px-4 py-4 sm:px-6 sm:py-5 text-sm text-neutral-500 border-t border-neutral-100 gap-4">
-      <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+      <div className="flex flex-col sm:flex-row items-center gap-4">
         <div>
           {messages.editDataTable.showing} <span className="font-medium text-neutral-900">{totalItems === 0 ? 0 : startItem}</span> {messages.editDataTable.to} <span className="font-medium text-neutral-900">{endItem}</span> {messages.editDataTable.of} <span className="font-medium text-neutral-900">{totalItems}</span> {messages.editDataTable.results}
         </div>

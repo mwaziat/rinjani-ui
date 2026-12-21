@@ -92,13 +92,13 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
   }
 
   return (
-    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-between items-center px-4 py-4 sm:px-6 sm:py-5 gap-4">
-      <div className="min-w-0 flex-1 w-full sm:w-auto empty:hidden">
+    <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="max-w-full empty:hidden">
         {title && <h3 className="text-lg font-bold text-neutral-800">{title}</h3>}
         {description && <p className="text-sm text-neutral-500 mt-0.5">{description}</p>}
       </div>
 
-      <div className="flex flex-wrap gap-3 items-center w-full sm:w-auto justify-center sm:justify-start">
+      <div className="flex flex-wrap items-center gap-3">
         {sortOrder.map(key => {
           if (key === 'search') {
             return showSearch && (

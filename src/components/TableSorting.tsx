@@ -84,6 +84,7 @@ export function TableHeaderContent({
     <button
       type="button"
       className="flex w-full min-w-0 items-center justify-between gap-2 whitespace-normal text-left text-inherit hover:text-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 rounded-sm"
+      style={{ textTransform: 'inherit' }}
       title={autoWrap ? undefined : title}
       aria-label={title}
       onClick={onSort}
