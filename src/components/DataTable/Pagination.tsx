@@ -76,6 +76,7 @@ export const Pagination = ({ config }: PaginationProps) => {
 
       <div className="flex flex-wrap justify-center gap-1">
         <button
+          type="button"
           onClick={() => handlePageChange(page - 1)}
           disabled={page === 1}
           aria-label={messages.dataTable.previousPage}
@@ -90,6 +91,7 @@ export const Pagination = ({ config }: PaginationProps) => {
           ) : (
             <button
               key={p}
+              type="button"
               onClick={() => handlePageChange(p as number)}
               className={`flex items-center justify-center font-medium transition-colors ${p === page ? `${activeClass} ${currentRadiusClass}` : inactiveClass
                 } ${currentSizeClass}`}
@@ -100,6 +102,7 @@ export const Pagination = ({ config }: PaginationProps) => {
         ))}
 
         <button
+          type="button"
           onClick={() => handlePageChange(page + 1)}
           disabled={page === totalPages || totalPages === 0}
           aria-label={messages.dataTable.nextPage}

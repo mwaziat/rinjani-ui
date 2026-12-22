@@ -337,6 +337,7 @@ export function DataTable<T>({
                         <td className={`${currentPadding} ${cellBorderClass} w-[1%] whitespace-nowrap`}>
                           {canExpand && (
                             <button
+                              type="button"
                               onClick={() => toggleExpand(key)}
                               className="p-1 rounded-md hover:bg-neutral-100 text-neutral-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/50"
                             >

@@ -34,6 +34,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   fullWidth = false,
   isPill = false,
   className = '',
+  type = 'button',
   ...props
 }, ref) => {
   const selectedVariant = variants[variant]?.[color] || variants.filled.primary
@@ -45,6 +46,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   return (
     <button
       ref={ref}
+      type={type}
       className={`${baseButtonStyles} ${buttonSizes[size]} ${radiusStyle} ${selectedVariant} ${widthStyle} ${className}`}
       disabled={disabled || isLoading}
       {...props}

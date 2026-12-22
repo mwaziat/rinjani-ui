@@ -77,6 +77,7 @@ export const EditPagination = ({ config }: EditPaginationProps) => {
 
       <div className="flex flex-wrap justify-center gap-1">
         <button
+          type="button"
           onClick={() => handlePageChange(page - 1)}
           disabled={page === 1}
           aria-label={messages.editDataTable.previousPage}
@@ -91,6 +92,7 @@ export const EditPagination = ({ config }: EditPaginationProps) => {
           ) : (
             <button
               key={p}
+              type="button"
               onClick={() => handlePageChange(p as number)}
               className={`flex items-center justify-center font-medium transition-colors ${p === page ? `${activeClass} ${currentRadiusClass}` : inactiveClass
                 } ${currentSizeClass}`}
@@ -101,6 +103,7 @@ export const EditPagination = ({ config }: EditPaginationProps) => {
         ))}
 
         <button
+          type="button"
           onClick={() => handlePageChange(page + 1)}
           disabled={page === totalPages || totalPages === 0}
           aria-label={messages.editDataTable.nextPage}

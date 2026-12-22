@@ -30,6 +30,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
   disabled = false,
   isPill = false,
   className = '',
+  type = 'button',
   ...props
 }, ref) => {
   const selectedVariant = variants[variant]?.[color] || variants.filled.primary
@@ -40,6 +41,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>((
   return (
     <button
       ref={ref}
+      type={type}
       className={`${baseButtonStyles} ${iconButtonSizes[size]} ${radiusStyle} ${selectedVariant} justify-center p-0 ${className}`}
       disabled={disabled || isLoading}
       {...props}
