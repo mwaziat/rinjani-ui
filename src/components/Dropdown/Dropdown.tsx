@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { createContext, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDownIcon, ChevronUpIcon, ChevronLeftIcon, ChevronRightIcon } from '../Icons/general'
@@ -9,6 +9,8 @@ import type { DropdownProps, DropdownContentPosition } from './Dropdown.types'
 import { baseStyles, getDropdownArrowStyle, sizes, radiusBySize, variants } from './Dropdown.styles'
 import { VIEWPORT_PADDING, getArrowOffset, getPlacementCandidates, getPositionForPlacement, getOverflowScore, clampPosition } from './Dropdown.utils'
 import { FORM_POPOVER_Z_INDEX } from '../../utils/layers'
+
+export const DropdownContext = createContext<{ close: () => void } | null>(null)
 
 /**
  * A highly versatile Dropdown menu component with smart positioning.
@@ -196,6 +198,12 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
     }
   }
 
+  const closeDropdown = useCallback(() => {
+    setIsOpen(false)
+  }, [])
+
+  const dropdownContextValue = useMemo(() => ({ close: closeDropdown }), [closeDropdown])
+
   return (
     <>
       <button
@@ -235,7 +243,9 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
               style={getDropdownArrowStyle(contentPosition.currentPlacement, contentPosition.arrowOffset)}
             />
           )}
-          {children}
+          <DropdownContext.Provider value={dropdownContextValue}>
+            {children}
+          </DropdownContext.Provider>
         </div>,
         document.body,
       )}
