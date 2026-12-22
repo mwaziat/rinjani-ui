@@ -208,6 +208,7 @@ export function EditToolbar<T>({ config, selectedRowKeys = [], activeEditRows = 
               <div key="editAll" className="shrink-0">
                 <Button
                   leftIcon={<PencilIcon size={currentIconSize} />}
+                  type="button"
                   variant={variant}
                   color={color}
                   size={size}

@@ -10,6 +10,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({ title, subtitle, onC
       {subtitle && <p className="mt-1 text-xs font-normal text-neutral-500">{subtitle}</p>}
     </div>
     <IconButton 
+      type="button"
       variant="text" 
       size="sm" 
       color="danger"
