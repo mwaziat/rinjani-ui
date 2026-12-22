@@ -1,0 +1,48 @@
+storage: /verdaccio/storage/data
+
+plugins: /verdaccio/plugins
+
+web:
+  title: Rinjani Private Registry
+  enable: true
+
+auth:
+  htpasswd:
+    file: /verdaccio/conf/htpasswd
+    max_users: 10
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 30s
+    max_fails: 3
+
+packages:
+  'rinjani-ui':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+
+  '@*/*':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+
+  '**':
+    access: $all
+    publish: $authenticated
+    unpublish: $authenticated
+    proxy: npmjs
+
+server:
+  keepAliveTimeout: 60
+
+middlewares:
+  audit:
+    enabled: true
+
+log:
+  type: stdout
+  format: pretty
+  level: http

@@ -1,0 +1,32 @@
+services:
+  verdaccio:
+    image: verdaccio/verdaccio:6
+    container_name: ${APP_NAME:-verdaccio}
+    restart: unless-stopped
+    environment:
+      - VERDACCIO_PORT=4873
+    volumes:
+      - ./config.yaml:/verdaccio/conf/config.yaml:ro
+      - ./storage:/verdaccio/storage
+      - ./plugins:/verdaccio/plugins
+      - ./htpasswd:/verdaccio/conf/htpasswd
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4873/-/ping || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - rmt-network
+
+networks:
+  rmt-network:
+    name: rmt-network
+    external: true

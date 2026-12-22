@@ -1,0 +1,52 @@
+name: Deploy Verdaccio to VPS
+
+on:
+  push:
+    branches:
+      - master
+      - staging
+    paths:
+      - 'verdaccio/docker-compose.yml'
+      - 'verdaccio/config.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-verdaccio
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy Verdaccio configs to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "verdaccio/docker-compose.yml,verdaccio/config.yaml"
+          strip_components: 1
+          target: ${{ secrets.DEPLOY_PATH }}
+
+      - name: Deploy Verdaccio container on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_PATH
+          script: |
+            set -eu
+            mkdir -p "$DEPLOY_PATH" "$DEPLOY_PATH/storage" "$DEPLOY_PATH/plugins"
+            cd "$DEPLOY_PATH"
+            touch htpasswd
+            docker compose pull
+            docker compose up -d --force-recreate --remove-orphans

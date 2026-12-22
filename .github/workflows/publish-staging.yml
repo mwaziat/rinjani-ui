@@ -1,0 +1,44 @@
+name: Publish Staging to Verdaccio
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+concurrency:
+  group: publish-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build library
+        run: npm run build
+
+      - name: Publish to Verdaccio (staging)
+        run: |
+          HOST=$(echo "${VERDACCIO_URL}" | sed -E 's|^https?://||; s|/$||')
+          echo "//${HOST}/:_authToken=${VERDACCIO_TOKEN}" > .npmrc
+          npm publish --registry "${VERDACCIO_URL}" --tag staging
+        env:
+          VERDACCIO_URL: ${{ secrets.VERDACCIO_URL }}
+          VERDACCIO_TOKEN: ${{ secrets.VERDACCIO_TOKEN }}
