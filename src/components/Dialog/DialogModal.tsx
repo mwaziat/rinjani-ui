@@ -56,12 +56,18 @@ export const DialogModal: React.FC<{ dialog: DialogItem }> = ({ dialog }) => {
     }
   }
 
+  const confirmIconColor = dialog.actions?.some((action) => action.color === 'danger')
+    ? 'text-danger-600'
+    : dialog.actions?.some((action) => action.color === 'warning')
+      ? 'text-warning-600'
+      : 'text-primary-600'
+
   const icons = {
     success: <CheckCircleIcon size={56} className="text-success-600 mb-2" />,
     error: <XCircleIcon size={56} className="text-danger-600 mb-2" />,
     warning: <AlertTriangleIcon size={56} className="text-warning-600 mb-2" />,
     info: <InfoIcon size={56} className="text-info-600 mb-2" />,
-    confirm: <HelpCircleIcon size={56} className="text-primary-600 mb-2" />,
+    confirm: <HelpCircleIcon size={56} className={`${confirmIconColor} mb-2`} />,
     default: null
   }
 

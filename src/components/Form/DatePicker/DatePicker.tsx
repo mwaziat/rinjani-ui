@@ -118,6 +118,8 @@ export function DatePicker<T = Date>({
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
         closePicker()
       }
     }
@@ -131,13 +133,13 @@ export function DatePicker<T = Date>({
     window.addEventListener('resize', updatePosition)
     window.addEventListener('scroll', updatePosition, true)
     document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('keydown', onKeyDown, true)
 
     return () => {
       window.removeEventListener('resize', updatePosition)
       window.removeEventListener('scroll', updatePosition, true)
       document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keydown', onKeyDown, true)
     }
   }, [isOpen, closePicker])
 

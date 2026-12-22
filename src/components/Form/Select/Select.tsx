@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDownIcon, XIcon, AlertCircleIcon } from '../../Icons'
 import { useRinjaniLocale } from '../../../i18n'
+import { FORM_POPOVER_Z_INDEX } from '../../../utils/layers'
 import type { SelectProps } from './Select.types'
 import { buildSelectValue, getSelectValueKey, isMutableInteraction, scrollOptionIntoView, toOptionKey, useOptionResolver, useStableInputId, iconSizeMap, clearIconSizeMap } from '../shared'
 import {
@@ -233,7 +234,7 @@ export const Select = ({
             bottom: portalPos.bottom,
             left: portalPos.left,
             width: portalPos.width,
-            zIndex: 100000,
+            zIndex: FORM_POPOVER_Z_INDEX,
             visibility: portalPos.isPositioned ? 'visible' : 'hidden',
             pointerEvents: portalPos.isPositioned ? 'auto' : 'none',
           } as CSSProperties}

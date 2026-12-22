@@ -12,6 +12,7 @@ export const ModalHeader: React.FC<ModalHeaderProps> = ({ title, subtitle, onClo
       </div>
       {onClose && (
         <IconButton 
+          type="button"
           variant="text" 
           size="sm" 
           color="danger"

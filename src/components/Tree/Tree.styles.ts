@@ -125,6 +125,16 @@ export const iconButtonSizeClass = (size: TreeSize) => {
   return 'w-8 h-8'
 }
 
+export const actionButtonSizeClass = (size: TreeSize) => {
+  if (size === 'xxs') return 'w-5 h-5'
+  if (size === 'xs') return 'w-5 h-5'
+  if (size === 'sm') return 'w-6 h-6'
+  if (size === 'md') return 'w-7 h-7'
+  if (size === 'lg') return 'w-8 h-8'
+  if (size === 'xl') return 'w-10 h-10'
+  return 'w-6 h-6'
+}
+
 export const getIconWidth = (size: TreeSize) => {
   if (size === 'xxs') return 20
   if (size === 'xs') return 24

@@ -402,7 +402,7 @@ export function EditDataTable<T>({
                       })}
 
                       {actionColumn && (
-                        <td className={`${currentPadding} ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+                        <td className={`${currentPadding} max-md:p-2 ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
                           <EditActionColumn
                             config={{ 
                               color, 

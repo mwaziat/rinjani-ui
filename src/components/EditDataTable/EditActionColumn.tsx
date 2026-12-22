@@ -64,7 +64,7 @@ export function EditActionColumn<T>({ config, rowState, onStateChange }: EditAct
   }
 
   if (type === 'custom' && customActions) {
-    return <div className="flex items-center justify-center gap-2">{customActions(rowState)}</div>
+    return <div className="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2">{customActions(rowState)}</div>
   }
 
   const customActionsMap: Record<string, React.ReactNode> = {}
@@ -237,7 +237,7 @@ export function EditActionColumn<T>({ config, rowState, onStateChange }: EditAct
   })
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+    <div className="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2">
       {inlineItems}
     </div>
   )

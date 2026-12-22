@@ -58,7 +58,7 @@ export function EditTableHeader<T>({
   return (
     <thead>
       {headerRows.map((rowCells, rowIndex) => (
-        <tr key={rowIndex} className={`${headerBorderClass} text-neutral-500 uppercase text-xs tracking-wider bg-white`}>
+        <tr key={rowIndex} className={`${headerBorderClass} text-neutral-500 capitalize text-xs tracking-wider bg-white`}>
           {rowIndex === 0 && rowSelection && (
             <th ref={selectionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} font-semibold w-[1%] whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-10 shadow-sm' : ''} ${cellBorderClass}`}>
               {renderCheckbox(isAllCurrentPageSelected, isIndeterminate, handleSelectAll)}
@@ -126,7 +126,7 @@ export function EditTableHeader<T>({
             )
           })}
           {rowIndex === 0 && actionColumn && (
-            <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+            <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} max-md:p-2 font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
               {actionColumn.header || 'Actions'}
             </th>
           )}

@@ -6,7 +6,15 @@ import type { DrawerPosition, DrawerProps } from './Drawer.types'
 import { positionStyles, baseBackdropClasses, baseDrawerClasses } from './Drawer.styles'
 import { getSizeClasses, getTransformClass } from './Drawer.utils'
 import { useIsHydrated } from '../../hooks/useIsHydrated'
-import { acquireBodyScrollLock, DRAWER_Z_INDEX, getNextOverlayZIndex, releaseBodyScrollLock } from '../../utils/layers'
+import {
+  acquireBodyScrollLock,
+  DRAWER_Z_INDEX,
+  getNextOverlayZIndex,
+  isTopOverlay,
+  pushOverlay,
+  releaseBodyScrollLock,
+  removeOverlay,
+} from '../../utils/layers'
 
 /**
  * A slide-out panel component used for navigation, filtering, or detailed views.
@@ -110,6 +118,25 @@ export const Drawer: React.FC<DrawerProps> = ({
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen) return
+
+    const overlayId = Symbol('drawer')
+    pushOverlay(overlayId)
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && isTopOverlay(overlayId)) {
+        e.preventDefault()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      window.removeEventListener('keydown', handleEsc)
+      removeOverlay(overlayId)
+    }
+  }, [isOpen, onClose])
+
   // When opening with a new edge, render the new off-screen starting state
   // immediately. This prevents one frame of the previous edge (usually right)
   // from being interpolated before the animation state catches up.
@@ -130,7 +157,11 @@ export const Drawer: React.FC<DrawerProps> = ({
         onClick={closeOnBackdrop ? onClose : undefined}
       />
 
-      <div className={`${baseDrawerClasses} ${transitionClass} ${positionStyles[renderedPosition]} ${getSizeClasses(size, isHorizontal)} ${getTransformClass(renderedEntered, renderedPosition)} ${className}`}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`${baseDrawerClasses} ${transitionClass} ${positionStyles[renderedPosition]} ${getSizeClasses(size, isHorizontal)} ${getTransformClass(renderedEntered, renderedPosition)} ${className}`}
+      >
         {children}
       </div>
     </div>,

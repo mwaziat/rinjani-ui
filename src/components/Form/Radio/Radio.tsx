@@ -58,7 +58,7 @@ export const Radio = ({
   return (
     <div className={`flex flex-col w-full ${className}`}>
       {label && (
-        <label className="block mb-3 text-[11px] font-normal uppercase tracking-widest text-neutral-500">
+        <label className="block mb-2 text-[11px] font-normal uppercase tracking-widest text-neutral-500">
           {label} {required && <span className="text-danger-500 ml-0.5">*</span>}
         </label>
       )}
