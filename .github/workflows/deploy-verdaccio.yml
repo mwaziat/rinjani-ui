@@ -8,6 +8,7 @@ on:
     paths:
       - 'verdaccio/docker-compose.yml'
       - 'verdaccio/config.yaml'
+      - '.github/workflows/deploy-verdaccio.yml'
   workflow_dispatch:
 
 concurrency:
@@ -48,5 +49,6 @@ jobs:
             mkdir -p "$DEPLOY_PATH" "$DEPLOY_PATH/storage" "$DEPLOY_PATH/plugins"
             cd "$DEPLOY_PATH"
             touch htpasswd
+            chown -R 10001:65533 storage plugins htpasswd || sudo chown -R 10001:65533 storage plugins htpasswd
             docker compose pull
             docker compose up -d --force-recreate --remove-orphans
