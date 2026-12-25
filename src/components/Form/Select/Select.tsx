@@ -240,7 +240,7 @@ export const Select = ({
           } as CSSProperties}
           className="overflow-hidden rounded-lg border-1.5 border-neutral-100 bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200"
         >
-          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto overflow-x-hidden scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
             {options.map((option) => (
               <div
                 key={option.value}
@@ -248,7 +248,7 @@ export const Select = ({
                 role="option"
                 aria-selected={toOptionKey(option.value) === selectedKey}
                 aria-disabled={option.disabled}
-                className={`${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} px-4 py-3 text-sm font-medium transition-colors
+                className={`${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} break-words [overflow-wrap:anywhere] px-4 py-3 text-sm font-medium transition-colors
                   ${toOptionKey(option.value) === selectedKey
                     ? singleColorMap[color].itemSelected
                     : 'text-neutral-700 hover:bg-neutral-50'}`}

@@ -135,77 +135,208 @@ export const isMutableInteraction = (disabled?: boolean, readOnly?: boolean): bo
 
 type CurrencyIntlMeta = {
   groupSymbol: string
+  decimalSymbol: string
+  maxFractionDigits: number
 }
 
-export const parseCurrency = (input: string, currency: string, locale?: string): string => {
-  if (!currency.trim()) {
-    return ''
-  }
+export interface CurrencyFormatOptions {
+  allowNegative?: boolean
+  maxFractionDigits?: number | undefined
+}
 
-  let meta: CurrencyIntlMeta | null = null
+export const resolveCurrencyMaxFractionDigits = (step?: string | number): number | undefined => {
+  if (step === undefined || step === '' || step === 'any') {
+    return undefined
+  }
+  const normalized = String(step).trim()
+  const numericStep = Number(normalized)
+  if (!Number.isFinite(numericStep) || numericStep <= 0) {
+    return undefined
+  }
+  const dotIdx = normalized.indexOf('.')
+  return dotIdx === -1 ? 0 : normalized.slice(dotIdx + 1).length
+}
+
+const getCurrencyIntlMeta = (
+  currency: string,
+  locale?: string,
+  maxFractionDigitsOverride?: number,
+): CurrencyIntlMeta | null => {
   try {
-    const formatter = new Intl.NumberFormat(locale, {
+    const defaultFormatter = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 20,
     })
-    const parts = formatter.formatToParts(1234567)
-    meta = {
+    const defaultMaxFraction = defaultFormatter.resolvedOptions().maximumFractionDigits ?? 2
+    const maxFractionDigits = maxFractionDigitsOverride !== undefined
+      ? Math.max(0, Math.min(20, maxFractionDigitsOverride))
+      : defaultMaxFraction
+
+    const probeFormatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 2,
+    })
+    const parts = probeFormatter.formatToParts(1234567.89)
+    return {
       groupSymbol: parts.find((part) => part.type === 'group')?.value ?? ',',
+      decimalSymbol: parts.find((part) => part.type === 'decimal')?.value ?? '.',
+      maxFractionDigits,
     }
   } catch {
-    return input.replace(/[^\d-]/g, '')
+    return null
   }
-
-  let cleaned = input.trim()
-
-  cleaned = cleaned
-    .replace(/\s/g, '')
-    .split(meta.groupSymbol).join('')
-    .replace(/[^\d-]/g, '')
-
-  const sign = cleaned.startsWith('-') ? '-' : ''
-  const unsigned = cleaned.replace(/-/g, '')
-  const intPartRaw = unsigned
-  const intPart = intPartRaw.replace(/[^\d]/g, '')
-  if (!intPart) {
-    return ''
-  }
-  return `${sign}${intPart}`
 }
 
-export const formatCurrency = (raw: string, currency: string, locale?: string): string => {
+/**
+ * Normalizes currency input using the locale and precision options.
+ * This is a permissive parser, not a business-rule validator: normalization
+ * may remove characters or truncate fractions without reporting an error.
+ * Consumers that reject invalid input must validate the complete proposed
+ * value before normalization, using one acceptance criterion across typing,
+ * paste, and full-value replacement. Interpret grouping and decimal separators
+ * consistently with the configured locale instead of rejecting punctuation alone.
+ * Keep field-specific rules and validation messages in the consuming application.
+ */
+export const parseCurrency = (
+  input: string,
+  currency: string,
+  locale?: string,
+  options?: CurrencyFormatOptions,
+): string => {
   if (!currency.trim()) {
-    return raw
-  }
-
-  if (!raw) {
     return ''
   }
 
-  let formatter: Intl.NumberFormat
-  try {
-    formatter = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })
-  } catch {
+  const allowNegative = options?.allowNegative ?? true
+  const meta = getCurrencyIntlMeta(currency, locale, options?.maxFractionDigits)
+  if (!meta) {
+    const fallback = input.replace(/[^\d.-]/g, '')
+    if (!allowNegative) {
+      return fallback.replace(/-/g, '').replace(/^0+(?=\d)/, '')
+    }
+    return fallback
+  }
+
+  const trimmed = input.trim()
+  if (!trimmed) {
+    return ''
+  }
+
+  const hasMinus = trimmed.includes('-')
+  const hasLettersOrSymbols = /[^\d.,\s+-]/.test(trimmed)
+  const cleaned = trimmed.replace(/\s/g, '').replace(/-/g, '')
+
+  let intSection = cleaned
+  let fracSection = ''
+  let hasDecimal = false
+
+  const decimalIdx = cleaned.indexOf(meta.decimalSymbol)
+  if (decimalIdx !== -1) {
+    hasDecimal = true
+    intSection = cleaned.slice(0, decimalIdx)
+    fracSection = cleaned.slice(decimalIdx + meta.decimalSymbol.length)
+  } else if (meta.groupSymbol === '.') {
+    const dotMatches = cleaned.match(/\./g)
+    if (dotMatches && dotMatches.length === 1) {
+      const dotIdx = cleaned.indexOf('.')
+      const beforeDot = cleaned.slice(0, dotIdx).replace(/[^\d]/g, '')
+      const afterDot = cleaned.slice(dotIdx + 1).replace(/[^\d]/g, '')
+      const isLeadingZeroDecimal = beforeDot === '0'
+      const isCanonicalDecimal = !hasLettersOrSymbols && afterDot.length > 0 && afterDot.length !== 3
+      if (isLeadingZeroDecimal || isCanonicalDecimal) {
+        hasDecimal = true
+        intSection = beforeDot
+        fracSection = afterDot
+      }
+    }
+  }
+
+  const intPart = intSection
+    .split(meta.groupSymbol).join('')
+    .replace(/[^\d]/g, '')
+    .replace(/^0+(?=\d)/, '')
+
+  const fracPart = meta.maxFractionDigits > 0
+    ? fracSection.replace(/[^\d]/g, '').slice(0, meta.maxFractionDigits)
+    : ''
+
+  if (!intPart && !fracPart) {
+    return ''
+  }
+
+  const resolvedInt = intPart || '0'
+  const sign = allowNegative && hasMinus && (resolvedInt !== '0' || (fracPart !== '' && Number(fracPart) !== 0)) ? '-' : ''
+
+  if (hasDecimal && meta.maxFractionDigits > 0) {
+    return `${sign}${resolvedInt}.${fracPart}`
+  }
+
+  return `${sign}${resolvedInt}`
+}
+
+export const formatCurrency = (
+  raw: string,
+  currency: string,
+  locale?: string,
+  options?: CurrencyFormatOptions,
+): string => {
+  if (!currency.trim() || !raw) {
     return raw
   }
 
-  const normalizedRaw = parseCurrency(raw, currency, locale)
+  const meta = getCurrencyIntlMeta(currency, locale, options?.maxFractionDigits)
+  if (!meta) {
+    return raw
+  }
 
+  const normalizedRaw = parseCurrency(raw, currency, locale, options)
   if (!normalizedRaw) {
     return raw
   }
 
-  const numericValue = Number(normalizedRaw)
+  const hasTrailingDecimal = normalizedRaw.endsWith('.')
+  const [intPart = '0', fracPart = ''] = normalizedRaw.split('.')
+  const numericValue = Number(hasTrailingDecimal ? intPart : normalizedRaw)
   if (!Number.isFinite(numericValue)) {
     return raw
   }
 
-  return formatter.format(numericValue)
+  if (hasTrailingDecimal && meta.maxFractionDigits > 0) {
+    try {
+      const intFormatter = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      })
+      const parts = intFormatter.formatToParts(numericValue)
+      let lastIntegerIndex = -1
+      parts.forEach((part, idx) => {
+        if (part.type === 'integer') lastIntegerIndex = idx
+      })
+      if (lastIntegerIndex !== -1) {
+        return parts
+          .map((part, idx) => (idx === lastIntegerIndex ? `${part.value}${meta.decimalSymbol}` : part.value))
+          .join('')
+      }
+      return `${intFormatter.format(numericValue)}${meta.decimalSymbol}`
+    } catch {
+      return raw
+    }
+  }
+
+  const fractionDigits = Math.min(fracPart.length, meta.maxFractionDigits)
+  try {
+    const formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: meta.maxFractionDigits,
+    })
+    return formatter.format(numericValue)
+  } catch {
+    return raw
+  }
 }

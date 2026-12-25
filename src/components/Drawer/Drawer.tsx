@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { createContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { DrawerPosition, DrawerProps } from './Drawer.types'
 import { positionStyles, baseBackdropClasses, baseDrawerClasses } from './Drawer.styles'
@@ -15,6 +15,8 @@ import {
   releaseBodyScrollLock,
   removeOverlay,
 } from '../../utils/layers'
+
+export const DrawerContext = createContext<{ titleId: string } | null>(null)
 
 /**
  * A slide-out panel component used for navigation, filtering, or detailed views.
@@ -54,6 +56,8 @@ export const Drawer: React.FC<DrawerProps> = ({
   const isHydrated = useIsHydrated()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const initialWrapperStyle = useMemo(() => ({ zIndex: DRAWER_Z_INDEX }), [])
+  const titleId = useId()
+  const drawerContextValue = useMemo(() => ({ titleId }), [titleId])
   const animationPositionRef = useRef<DrawerPosition>(position)
   const [animationState, setAnimationState] = useState<{
     position: DrawerPosition
@@ -157,13 +161,16 @@ export const Drawer: React.FC<DrawerProps> = ({
         onClick={closeOnBackdrop ? onClose : undefined}
       />
 
-      <div
-        role="dialog"
-        aria-modal="true"
-        className={`${baseDrawerClasses} ${transitionClass} ${positionStyles[renderedPosition]} ${getSizeClasses(size, isHorizontal)} ${getTransformClass(renderedEntered, renderedPosition)} ${className}`}
-      >
-        {children}
-      </div>
+      <DrawerContext.Provider value={drawerContextValue}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className={`${baseDrawerClasses} ${transitionClass} ${positionStyles[renderedPosition]} ${getSizeClasses(size, isHorizontal)} ${getTransformClass(renderedEntered, renderedPosition)} ${className}`}
+        >
+          {children}
+        </div>
+      </DrawerContext.Provider>
     </div>,
     document.body
   )

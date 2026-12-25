@@ -394,7 +394,7 @@ export const Autocomplete = ({
               </div>
             </div>
 
-            <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
+            <div ref={optionsRef} role="listbox" className="overflow-y-auto overflow-x-hidden scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
               {filteredOptions.map((option) => (
                 <div
                   key={option.value}
@@ -402,7 +402,7 @@ export const Autocomplete = ({
                   role="option"
                   aria-selected={toOptionKey(option.value) === selectedKey}
                   aria-disabled={option.disabled}
-                  className={`${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} px-4 py-3 text-sm font-medium transition-colors ${toOptionKey(option.value) === selectedKey ? colorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
+                  className={`${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} break-words [overflow-wrap:anywhere] px-4 py-3 text-sm font-medium transition-colors ${toOptionKey(option.value) === selectedKey ? colorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
                   onMouseDown={(event) => {
                     event.preventDefault()
                     handleOptionSelect(option)

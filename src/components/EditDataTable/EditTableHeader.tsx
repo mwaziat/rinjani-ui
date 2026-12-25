@@ -14,7 +14,8 @@ export function EditTableHeader<T>({
   actionColumn,
   color,
   scrolled,
-  isScrolledX,
+  canScrollLeft,
+  canScrollRight,
   resizable = false,
   columnWidths,
   stickyOffsets,
@@ -76,7 +77,7 @@ export function EditTableHeader<T>({
                 ? { right: stickyOffsets.right[leafIdx] ?? 0 }
                 : {}
             const stickyClass = stickySide
-              ? `sticky ${scrolled ? 'z-30' : 'z-20'} ${stickySide === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${stickySide === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+              ? `sticky ${scrolled ? 'z-30' : 'z-20'} ${stickySide === 'left' && canScrollLeft ? 'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''} ${stickySide === 'right' && canScrollRight ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`
               : ''
 
             return (
@@ -126,7 +127,7 @@ export function EditTableHeader<T>({
             )
           })}
           {rowIndex === 0 && actionColumn && (
-            <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} max-md:p-2 font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+            <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} max-md:p-2 font-semibold text-center whitespace-nowrap bg-white ${scrolled ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${canScrollRight ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`}>
               {actionColumn.header || 'Actions'}
             </th>
           )}

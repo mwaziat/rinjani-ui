@@ -98,11 +98,11 @@ export const Toolbar = ({ config, selectedRowKeys = [] }: ToolbarProps) => {
         {description && <p className="text-sm text-neutral-500 mt-0.5">{description}</p>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
         {sortOrder.map(key => {
           if (key === 'search') {
             return showSearch && (
-              <div key="search" className="shrink-0">
+              <div key="search" className="max-sm:w-full shrink-0">
                 <InputField
                   type="search"
                   name="data-table-search"

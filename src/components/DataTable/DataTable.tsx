@@ -36,21 +36,36 @@ export function DataTable<T>({
   const effectiveSize = size ?? (variant === 'compact' ? 'xs' : 'sm')
   const { messages } = useRinjaniLocale()
   const tableContainerRef = useRef<HTMLDivElement>(null)
-  const [isScrolledX, setIsScrolledX] = useState(false)
+  const [scrollState, setScrollState] = useState({ left: false, right: false })
   const [localSelectedKeys, setLocalSelectedKeys] = useState<(string | number)[]>([])
   const [expandedRowKeys, setExpandedRowKeys] = useState<(string | number)[]>([])
 
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (tableContainerRef.current) {
-        setIsScrolledX(tableContainerRef.current.scrollLeft > 0)
-      }
+    const updateScrollState = () => {
+      const el = tableContainerRef.current
+      if (!el) return
+      const nextLeft = el.scrollLeft > 0
+      const nextRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+      setScrollState((prev) => (prev.left === nextLeft && prev.right === nextRight ? prev : { left: nextLeft, right: nextRight }))
     }
-    const ref = tableContainerRef.current
-    ref?.addEventListener('scroll', handleScroll)
-    return () => ref?.removeEventListener('scroll', handleScroll)
-  }, [])
+    const el = tableContainerRef.current
+    updateScrollState()
+    el?.addEventListener('scroll', updateScrollState)
+    window.addEventListener('resize', updateScrollState)
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && el
+      ? new ResizeObserver(updateScrollState)
+      : null
+    if (resizeObserver && el) {
+      resizeObserver.observe(el)
+      if (el.firstElementChild) resizeObserver.observe(el.firstElementChild)
+    }
+    return () => {
+      el?.removeEventListener('scroll', updateScrollState)
+      window.removeEventListener('resize', updateScrollState)
+      resizeObserver?.disconnect()
+    }
+  }, [data.length, columns.length])
 
   const paddingClasses = {
     compact: 'p-2 text-xs',
@@ -215,7 +230,7 @@ export function DataTable<T>({
                       ? { right: stickyOffsets.right[leafIdx] ?? 0 }
                       : {}
                   const stickyClass = stickySide
-                    ? `sticky ${isStickyHeader ? 'z-30' : 'z-20'} ${stickySide === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${stickySide === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                    ? `sticky ${isStickyHeader ? 'z-30' : 'z-20'} ${stickySide === 'left' && scrollState.left ? 'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''} ${stickySide === 'right' && scrollState.right ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`
                     : ''
 
                   return (
@@ -265,7 +280,7 @@ export function DataTable<T>({
                   )
                 })}
                 {rowIndex === 0 && actionColumn && (
-                  <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} max-md:p-2 font-semibold text-center whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+                  <th ref={actionHeaderRef} rowSpan={maxDepth} className={`${currentPadding} max-md:p-2 font-semibold text-center whitespace-nowrap bg-white ${isStickyHeader ? 'sticky top-0 z-30 shadow-sm' : ''} ${cellBorderClass} sticky right-0 z-20 ${scrollState.right ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`}>
                     {actionColumn.header || 'Actions'}
                   </th>
                 )}
@@ -362,13 +377,14 @@ export function DataTable<T>({
                             ? { right: stickyOffsets.right[colIndex] ?? 0 }
                             : {}
                         const stickyClass = col.sticky
-                          ? `sticky z-10 bg-inherit ${col.sticky === 'left' && isScrolledX ? 'shadow-[4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''} ${col.sticky === 'right' && isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`
+                          ? `sticky z-10 bg-inherit ${col.sticky === 'left' && scrollState.left ? 'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''} ${col.sticky === 'right' && scrollState.right ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`
                           : ''
+                        const autoWidthClass = colWidth === undefined && !col.className?.includes('whitespace-') ? 'whitespace-nowrap' : ''
                         
                         return (
                           <td 
                             key={colIndex} 
-                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
+                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${autoWidthClass} ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
                             style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
                           >
                             {col.cell ? col.cell(row, globalRowIndex) : (cellValue as React.ReactNode)}
@@ -377,7 +393,7 @@ export function DataTable<T>({
                       })}
 
                       {actionColumn && (
-                        <td className={`${currentPadding} max-md:p-2 ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${isScrolledX ? 'shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.1)]' : ''}`}>
+                        <td className={`${currentPadding} max-md:p-2 ${cellBorderClass} text-center sticky right-0 z-10 bg-inherit ${scrollState.right ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`}>
                           <ActionColumn config={{ color, size: effectiveSize, ...actionColumn }} row={row} />
                         </td>
                       )}

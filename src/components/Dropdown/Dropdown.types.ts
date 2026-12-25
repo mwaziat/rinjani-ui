@@ -96,6 +96,7 @@ export interface DropdownProps {
    * Additional CSS classes applied to the trigger button.
    */
   className?: string
+  'aria-label'?: string
   /**
    * Additional CSS classes applied to the dropdown menu container (portal).
    */

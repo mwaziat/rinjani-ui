@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { createContext, useEffect, useId, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { ModalProps } from './Modal.types'
 import { sizeClasses } from './Modal.styles'
@@ -14,6 +14,8 @@ import {
   releaseBodyScrollLock,
   removeOverlay,
 } from '../../utils/layers'
+
+export const ModalContext = createContext<{ titleId: string } | null>(null)
 
 /**
  * A highly customizable modal dialog component.
@@ -56,6 +58,8 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
   const alignRef = useRef<HTMLDivElement>(null)
   const baseZIndex = useRef(MODAL_Z_INDEX)
   const isHydrated = useIsHydrated()
+  const titleId = useId()
+  const modalContextValue = useMemo(() => ({ titleId }), [titleId])
 
   useEffect(() => {
     if (!isOpen) return
@@ -124,14 +128,17 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(({
       />
 
       <div ref={alignRef} className={alignClasses} style={{ zIndex: baseZIndex.current + 1 }}>
-        <div
-          ref={ref}
-          role="dialog"
-          aria-modal="true"
-          className={`relative w-full bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'} ${sizeClasses[size]} ${modalHeightClasses} ${className}`}
-        >
-          {children}
-        </div>
+        <ModalContext.Provider value={modalContextValue}>
+          <div
+            ref={ref}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className={`relative w-full bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4'} ${sizeClasses[size]} ${modalHeightClasses} ${className}`}
+          >
+            {children}
+          </div>
+        </ModalContext.Provider>
       </div>
     </div>,
     document.body

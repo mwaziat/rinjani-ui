@@ -87,7 +87,7 @@ export interface EditToolbarConfig<T> {
   showEditAll?: boolean
   onEditAll?: (selectedKeys: (string | number)[]) => void
   showSaveAll?: boolean
-  onSaveAll?: (rows: Partial<T>[], rowStates?: EditTableRowState<T>[]) => void | Promise<void>
+  onSaveAll?: (rows: Partial<T>[], rowStates?: EditTableRowState<T>[]) => void | boolean | Promise<void | boolean>
   showCancelAll?: boolean
   onCancelAll?: (originalRows: T[]) => void
   variant?: EditComponentVariant
@@ -108,7 +108,7 @@ export interface EditActionColumnConfig<T> {
   onDetail?: (row: T) => void
   onEdit?: (row: T) => void
   onDelete?: (row: T) => void
-  onSave?: (editedRow: T, originalRow: T) => void | Promise<void>
+  onSave?: (editedRow: T, originalRow: T) => void | boolean | Promise<void | boolean>
   onCancel?: (row: T) => void
   customActions?: (rowState: EditTableRowState<T>) => React.ReactNode | React.ReactNode[]
 }
@@ -176,7 +176,8 @@ export interface EditTableHeaderProps<T> {
   actionColumn?: EditActionColumnConfig<T>
   color: string
   scrolled: boolean
-  isScrolledX: boolean
+  canScrollLeft: boolean
+  canScrollRight: boolean
   resizable?: boolean
   columnWidths: Record<number, number>
   stickyOffsets: { left: Record<number, number>; right: Record<number, number> }
