@@ -4,13 +4,12 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom'
 import { AlertCircleIcon, CalendarIcon, XIcon } from '../../Icons'
 import { useIsHydrated } from '../../../hooks/useIsHydrated'
+import { useRinjaniLocale } from '../../../i18n'
 import type { DateAdapter, DateRangePickerProps } from './DatePicker.types'
 import { NativeDateAdapter } from './NativeDateAdapter'
 import { DateRangeCalendar } from './DateRangeCalendar'
 import { colorMap, lineActive, textSizeMap, labelSizeMap, floatingActiveSizeMap, sizeMap, radiusMap, datePickerPopoverClasses, datePickerPopoverStyle, iconSizeMap, clearIconSizeMap } from './DatePicker.styles'
 import { DEFAULT_DATE_PICKER_VIEWS, computeDatePickerPopoverPosition, getDatePickerFormat, type DatePickerPopoverPosition } from './DatePicker.utils'
-
-const nativeDateAdapter = new NativeDateAdapter()
 
 /**
  * A highly customizable date range picker input component.
@@ -34,7 +33,7 @@ export function DateRangePicker<T = Date>({
   label,
   value,
   onChange,
-  adapter = nativeDateAdapter as unknown as DateAdapter<T>,
+  adapter,
   views = DEFAULT_DATE_PICKER_VIEWS,
   format,
   floating = false,
@@ -48,12 +47,16 @@ export function DateRangePicker<T = Date>({
   minDate,
   maxDate,
   id,
-  placeholder = 'Select date range',
+  placeholder,
   variant = 'outlined',
   size = 'sm',
   color = 'primary',
   isClearable = false,
 }: DateRangePickerProps<T>): React.ReactNode {
+  const { locale, messages } = useRinjaniLocale()
+  const defaultAdapter = useMemo(() => new NativeDateAdapter(locale) as unknown as DateAdapter<T>, [locale])
+  const resolvedAdapter = adapter ?? defaultAdapter
+  const resolvedPlaceholder = placeholder ?? messages.datePicker.rangePlaceholder
   const [isOpen, setIsOpen] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const [uncontrolledValue, setUncontrolledValue] = useState<[T | null, T | null]>([null, null])
@@ -141,11 +144,11 @@ export function DateRangePicker<T = Date>({
   }, [isOpen, closePicker])
 
   const selectedFormat = getDatePickerFormat(views, format)
-  const renderedValue = currentValue[0] !== null && currentValue[1] !== null && adapter.isValid(currentValue[0]) && adapter.isValid(currentValue[1])
-    ? `${adapter.format(currentValue[0], selectedFormat)} – ${adapter.format(currentValue[1], selectedFormat)}`
-    : currentValue[0] !== null && adapter.isValid(currentValue[0])
-      ? `${adapter.format(currentValue[0], selectedFormat)} –`
-      : placeholder
+  const renderedValue = currentValue[0] !== null && currentValue[1] !== null && resolvedAdapter.isValid(currentValue[0]) && resolvedAdapter.isValid(currentValue[1])
+    ? `${resolvedAdapter.format(currentValue[0], selectedFormat)} – ${resolvedAdapter.format(currentValue[1], selectedFormat)}`
+    : currentValue[0] !== null && resolvedAdapter.isValid(currentValue[0])
+      ? `${resolvedAdapter.format(currentValue[0], selectedFormat)} –`
+      : resolvedPlaceholder
   const borderStyles = variant === 'line'
     ? (error
         ? `border-0 border-b border-danger-500`
@@ -205,7 +208,7 @@ export function DateRangePicker<T = Date>({
             pointerEvents: popoverPosition.isPositioned ? 'auto' : 'none',
           }}
         >
-          <DateRangeCalendar value={draftValue} onChange={handleCalendarChange} adapter={adapter} color={color} views={views} {...(minDate === undefined ? {} : { minDate })} {...(maxDate === undefined ? {} : { maxDate })} />
+          <DateRangeCalendar value={draftValue} onChange={handleCalendarChange} adapter={resolvedAdapter} color={color} views={views} {...(minDate === undefined ? {} : { minDate })} {...(maxDate === undefined ? {} : { maxDate })} />
         </div>,
         document.body,
       )}

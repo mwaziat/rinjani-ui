@@ -28,6 +28,16 @@ export const englishMessages: RinjaniMessages = {
   multiTagInput: {
     placeholder: 'Type and press Enter...',
   },
+  datePicker: {
+    placeholder: 'Select date',
+    rangePlaceholder: 'Select date range',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    previousDecade: 'Previous decade',
+    nextDecade: 'Next decade',
+  },
   dataTable: {
     searchPlaceholder: 'Search...',
     refresh: 'Refresh',
@@ -129,6 +139,16 @@ export const indonesianMessages: RinjaniMessages = {
   multiTagInput: {
     placeholder: 'Ketik lalu tekan Enter...',
   },
+  datePicker: {
+    placeholder: 'Pilih tanggal',
+    rangePlaceholder: 'Pilih rentang tanggal',
+    previousMonth: 'Bulan sebelumnya',
+    nextMonth: 'Bulan berikutnya',
+    previousYear: 'Tahun sebelumnya',
+    nextYear: 'Tahun berikutnya',
+    previousDecade: 'Dekade sebelumnya',
+    nextDecade: 'Dekade berikutnya',
+  },
   dataTable: {
     searchPlaceholder: 'Cari...',
     refresh: 'Muat Ulang',
@@ -216,6 +236,7 @@ export const mergeMessages = (
   select: { ...base.select, ...(overrides?.select ?? {}) },
   autocomplete: { ...base.autocomplete, ...(overrides?.autocomplete ?? {}) },
   multiTagInput: { ...base.multiTagInput, ...(overrides?.multiTagInput ?? {}) },
+  datePicker: { ...base.datePicker, ...(overrides?.datePicker ?? {}) },
   dataTable: { ...base.dataTable, ...(overrides?.dataTable ?? {}) },
   editDataTable: { ...base.editDataTable, ...(overrides?.editDataTable ?? {}) },
   tree: { ...base.tree, ...(overrides?.tree ?? {}) },

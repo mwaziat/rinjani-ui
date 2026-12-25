@@ -2,17 +2,17 @@ import type { DrawerPosition, DrawerSize } from './Drawer.types'
 
 export const getSizeClasses = (size: DrawerSize, isHorizontal: boolean): string => {
   const sizeClasses: Record<DrawerSize, string> = {
-    xs: isHorizontal ? 'w-64' : 'h-64',
-    sm: isHorizontal ? 'w-80' : 'h-80',
-    md: isHorizontal ? 'w-[450px]' : 'h-[450px]',
-    lg: isHorizontal ? 'w-[600px]' : 'h-[600px]',
-    xl: isHorizontal ? 'w-[800px]' : 'h-[800px]',
-    '1/4': isHorizontal ? 'w-[25vw]' : 'h-[25vh]',
-    '1/3': isHorizontal ? 'w-[33.33vw]' : 'h-[33.33vh]',
-    '1/2': isHorizontal ? 'w-[50vw]' : 'h-[50vh]',
-    '2/3': isHorizontal ? 'w-[66.66vw]' : 'h-[66.66vh]',
-    '3/4': isHorizontal ? 'w-[75vw]' : 'h-[75vh]',
-    full: isHorizontal ? 'w-screen' : 'h-screen',
+    xs: isHorizontal ? 'w-[min(256px,100%)]' : 'h-[min(256px,100%)]',
+    sm: isHorizontal ? 'w-[min(320px,100%)]' : 'h-[min(320px,100%)]',
+    md: isHorizontal ? 'w-[min(450px,100%)] max-sm:w-full' : 'h-[min(450px,100%)]',
+    lg: isHorizontal ? 'w-[min(600px,100%)] max-sm:w-full' : 'h-[min(600px,100%)]',
+    xl: isHorizontal ? 'w-[min(800px,100%)] max-sm:w-full' : 'h-[min(800px,100%)]',
+    '1/4': isHorizontal ? 'w-[min(100%,max(360px,25%))] max-sm:w-full' : 'h-[min(100%,max(240px,25%))]',
+    '1/3': isHorizontal ? 'w-[min(100%,max(360px,33.33%))] max-sm:w-full' : 'h-[min(100%,max(240px,33.33%))]',
+    '1/2': isHorizontal ? 'w-[min(100%,max(360px,50%))] max-sm:w-full' : 'h-[min(100%,max(240px,50%))]',
+    '2/3': isHorizontal ? 'w-[min(100%,max(360px,66.66%))] max-sm:w-full' : 'h-[min(100%,max(240px,66.66%))]',
+    '3/4': isHorizontal ? 'w-[min(100%,max(360px,75%))] max-sm:w-full' : 'h-[min(100%,max(240px,75%))]',
+    full: isHorizontal ? 'w-full' : 'h-full',
   }
   return sizeClasses[size]
 }

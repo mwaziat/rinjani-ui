@@ -30,6 +30,16 @@ export interface RinjaniMessages {
   multiTagInput: {
     placeholder: string
   }
+  datePicker: {
+    placeholder: string
+    rangePlaceholder: string
+    previousMonth: string
+    nextMonth: string
+    previousYear: string
+    nextYear: string
+    previousDecade: string
+    nextDecade: string
+  }
   dataTable: {
     searchPlaceholder: string
     refresh: string

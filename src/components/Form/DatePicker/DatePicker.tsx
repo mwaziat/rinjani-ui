@@ -1,15 +1,14 @@
 'use client'
 
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AlertCircleIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from '../../Icons'
 import { useIsHydrated } from '../../../hooks/useIsHydrated'
+import { useRinjaniLocale } from '../../../i18n'
 import type { DateAdapter, DatePickerProps, DatePickerView } from './DatePicker.types'
 import { NativeDateAdapter } from './NativeDateAdapter'
 import { colorMap, lineActive, textSizeMap, labelSizeMap, floatingActiveSizeMap, sizeMap, radiusMap, datePickerPopoverClasses, datePickerPopoverStyle, iconSizeMap, clearIconSizeMap } from './DatePicker.styles'
 import { DEFAULT_DATE_PICKER_VIEWS, computeDatePickerPopoverPosition, getAdapterDate, getCalendarDays, getDatePickerFormat, getInitialDatePickerView, isDateDisabled, type DatePickerPopoverPosition } from './DatePicker.utils'
-
-const nativeDateAdapter = new NativeDateAdapter()
 
 /**
  * A highly customizable date picker input component.
@@ -33,7 +32,7 @@ export function DatePicker<T = Date>({
   label,
   value,
   onChange,
-  adapter = nativeDateAdapter as unknown as DateAdapter<T>,
+  adapter,
   views = DEFAULT_DATE_PICKER_VIEWS,
   format,
   floating = false,
@@ -47,16 +46,20 @@ export function DatePicker<T = Date>({
   minDate,
   maxDate,
   id,
-  placeholder = 'Select date',
+  placeholder,
   variant = 'outlined',
   size = 'sm',
   color = 'primary',
   isClearable = false,
 }: DatePickerProps<T>): React.ReactNode {
+  const { locale, messages } = useRinjaniLocale()
+  const defaultAdapter = useMemo(() => new NativeDateAdapter(locale) as unknown as DateAdapter<T>, [locale])
+  const resolvedAdapter = adapter ?? defaultAdapter
+  const resolvedPlaceholder = placeholder ?? messages.datePicker.placeholder
   const [isOpen, setIsOpen] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const [uncontrolledValue, setUncontrolledValue] = useState<T | null>(null)
-  const [viewDate, setViewDate] = useState<T | null>(() => getAdapterDate(adapter, value))
+  const [viewDate, setViewDate] = useState<T | null>(() => getAdapterDate(resolvedAdapter, value))
   const [currentView, setCurrentView] = useState<DatePickerView>(() => getInitialDatePickerView(views))
   const [popoverPosition, setPopoverPosition] = useState<DatePickerPopoverPosition>({ top: 0, left: 0, isPositioned: false })
   const containerRef = useRef<HTMLDivElement>(null)
@@ -77,9 +80,9 @@ export function DatePicker<T = Date>({
       return
     }
 
-    const nextViewDate = getAdapterDate(adapter, currentValue)
+    const nextViewDate = getAdapterDate(resolvedAdapter, currentValue)
     if (nextViewDate !== null) {
-      setViewDate(adapter.startOfMonth(nextViewDate))
+      setViewDate(resolvedAdapter.startOfMonth(nextViewDate))
     }
     setCurrentView(getInitialDatePickerView(views))
     setPopoverPosition({ top: 0, left: 0, isPositioned: false })
@@ -148,20 +151,20 @@ export function DatePicker<T = Date>({
       return null
     }
 
-    const days = getCalendarDays(adapter, viewDate)
-    const today = getAdapterDate(adapter, null)
+    const days = getCalendarDays(resolvedAdapter, viewDate)
+    const today = getAdapterDate(resolvedAdapter, null)
 
     return (
       <div className="p-3 min-w-[280px]">
         <div className="mb-4 flex items-center justify-between px-2">
-          <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous month"><ChevronLeftIcon size={18} /></button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addMonths(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.previousMonth}><ChevronLeftIcon size={18} /></button>
           <button type="button" className={`flex gap-1 text-sm font-semibold text-neutral-800 transition-colors hover:${activeColor.label}`} onClick={() => setCurrentView(views.includes('month') ? 'month' : 'year')}>
-            {adapter.format(viewDate, 'MMM YYYY')}
+            {resolvedAdapter.format(viewDate, 'MMM YYYY')}
           </button>
-          <button type="button" onClick={() => setViewDate(adapter.addMonths(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next month"><ChevronRightIcon size={18} /></button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addMonths(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.nextMonth}><ChevronRightIcon size={18} /></button>
         </div>
         <div className="mb-2 grid grid-cols-7 gap-1 text-center">
-          {adapter.getWeekdaysShort().map((weekday) => <div key={weekday} className="text-[10px] font-semibold uppercase text-neutral-400">{weekday}</div>)}
+          {resolvedAdapter.getWeekdaysShort().map((weekday) => <div key={weekday} className="text-[10px] font-semibold uppercase text-neutral-400">{weekday}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {days.map((day, index) => {
@@ -169,16 +172,16 @@ export function DatePicker<T = Date>({
               return <span key={`empty-${index}`} />
             }
 
-            const isSelected = currentValue !== null && adapter.isSameDay(currentValue, day)
-            const isToday = today !== null && adapter.isSameDay(today, day)
-            const isDisabled = isDateDisabled(adapter, day, minDate, maxDate)
+            const isSelected = currentValue !== null && resolvedAdapter.isSameDay(currentValue, day)
+            const isToday = today !== null && resolvedAdapter.isSameDay(today, day)
+            const isDisabled = isDateDisabled(resolvedAdapter, day, minDate, maxDate)
             const stateClass = isDisabled
               ? 'cursor-not-allowed opacity-30 text-neutral-700'
               : isSelected
                 ? activeColor.itemSelected
                 : `hover:bg-neutral-100 ${isToday ? `font-bold ${activeColor.today}` : 'text-neutral-700'}`
 
-            return <button key={adapter.format(day, 'YYYY-MM-DD')} type="button" disabled={isDisabled} onClick={() => selectDate(day)} className={`flex h-8 w-8 items-center justify-center rounded-full text-sm transition-all ${stateClass}`}>{adapter.getDate(day)}</button>
+            return <button key={resolvedAdapter.format(day, 'YYYY-MM-DD')} type="button" disabled={isDisabled} onClick={() => selectDate(day)} className={`flex h-8 w-8 items-center justify-center rounded-full text-sm transition-all ${stateClass}`}>{resolvedAdapter.getDate(day)}</button>
           })}
         </div>
       </div>
@@ -193,15 +196,15 @@ export function DatePicker<T = Date>({
     return (
       <div className="p-3 min-w-[280px]">
         <div className="mb-4 flex items-center justify-between px-2">
-          <button type="button" onClick={() => setViewDate(adapter.addYears(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous year"><ChevronLeftIcon size={18} /></button>
-          <button type="button" className={`text-sm font-semibold text-neutral-800 transition-colors ${views.includes('year') ? `hover:${activeColor.label}` : ''}`} onClick={() => views.includes('year') && setCurrentView('year')}>{adapter.getYear(viewDate)}</button>
-          <button type="button" onClick={() => setViewDate(adapter.addYears(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next year"><ChevronRightIcon size={18} /></button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addYears(viewDate, -1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.previousYear}><ChevronLeftIcon size={18} /></button>
+          <button type="button" className={`text-sm font-semibold text-neutral-800 transition-colors ${views.includes('year') ? `hover:${activeColor.label}` : ''}`} onClick={() => views.includes('year') && setCurrentView('year')}>{resolvedAdapter.getYear(viewDate)}</button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addYears(viewDate, 1))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.nextYear}><ChevronRightIcon size={18} /></button>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {adapter.getMonthsShort().map((month, monthIndex) => {
-            const monthValue = adapter.setMonth(adapter.startOfMonth(viewDate), monthIndex)
-            const isSelected = currentValue !== null && adapter.isSameMonth(currentValue, monthValue) && adapter.getYear(currentValue) === adapter.getYear(viewDate)
-            const isDisabled = isDateDisabled(adapter, adapter.endOfMonth(monthValue), minDate, maxDate)
+          {resolvedAdapter.getMonthsShort().map((month, monthIndex) => {
+            const monthValue = resolvedAdapter.setMonth(resolvedAdapter.startOfMonth(viewDate), monthIndex)
+            const isSelected = currentValue !== null && resolvedAdapter.isSameMonth(currentValue, monthValue) && resolvedAdapter.getYear(currentValue) === resolvedAdapter.getYear(viewDate)
+            const isDisabled = isDateDisabled(resolvedAdapter, resolvedAdapter.endOfMonth(monthValue), minDate, maxDate)
             return <button key={month} type="button" disabled={isDisabled} onClick={() => { setViewDate(monthValue); if (views.includes('day')) { setCurrentView('day') } else { selectDate(monthValue) } }} className={`rounded-lg py-2 text-sm font-medium transition-colors ${isDisabled ? 'cursor-not-allowed opacity-30 text-neutral-700' : isSelected ? activeColor.itemSelected : 'text-neutral-700 hover:bg-neutral-100'}`}>{month}</button>
           })}
         </div>
@@ -214,24 +217,24 @@ export function DatePicker<T = Date>({
       return null
     }
 
-    const currentYear = adapter.getYear(viewDate)
+    const currentYear = resolvedAdapter.getYear(viewDate)
     const decadeStart = Math.floor(currentYear / 10) * 10
     const years = Array.from({ length: 12 }, (_, index) => decadeStart + index - 1)
 
     return (
       <div className="p-3 min-w-[280px]">
         <div className="mb-4 flex items-center justify-between px-2">
-          <button type="button" onClick={() => setViewDate(adapter.addYears(viewDate, -10))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Previous decade"><ChevronLeftIcon size={18} /></button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addYears(viewDate, -10))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.previousDecade}><ChevronLeftIcon size={18} /></button>
           <span className="text-sm font-semibold text-neutral-800">{decadeStart} – {decadeStart + 9}</span>
-          <button type="button" onClick={() => setViewDate(adapter.addYears(viewDate, 10))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label="Next decade"><ChevronRightIcon size={18} /></button>
+          <button type="button" onClick={() => setViewDate(resolvedAdapter.addYears(viewDate, 10))} className="rounded-full p-1 transition-colors hover:bg-neutral-100" aria-label={messages.datePicker.nextDecade}><ChevronRightIcon size={18} /></button>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {years.map((year) => {
-            const yearValue = adapter.setYear(viewDate, year)
-            const yearStart = adapter.setMonth(adapter.startOfMonth(yearValue), 0)
-            const yearEnd = adapter.endOfMonth(adapter.setMonth(yearValue, 11))
-            const isSelected = currentValue !== null && adapter.getYear(currentValue) === year
-            const isDisabled = (minDate !== undefined && adapter.isBefore(yearEnd, minDate)) || (maxDate !== undefined && adapter.isAfter(yearStart, maxDate))
+            const yearValue = resolvedAdapter.setYear(viewDate, year)
+            const yearStart = resolvedAdapter.setMonth(resolvedAdapter.startOfMonth(yearValue), 0)
+            const yearEnd = resolvedAdapter.endOfMonth(resolvedAdapter.setMonth(yearValue, 11))
+            const isSelected = currentValue !== null && resolvedAdapter.getYear(currentValue) === year
+            const isDisabled = (minDate !== undefined && resolvedAdapter.isBefore(yearEnd, minDate)) || (maxDate !== undefined && resolvedAdapter.isAfter(yearStart, maxDate))
             return <button key={year} type="button" disabled={isDisabled} onClick={() => { setViewDate(yearValue); if (views.includes('month')) { setCurrentView('month') } else if (views.includes('day')) { setCurrentView('day') } else { selectDate(yearValue) } }} className={`rounded-lg py-2 text-sm font-medium transition-colors ${isDisabled ? 'cursor-not-allowed opacity-30 text-neutral-700' : isSelected ? activeColor.itemSelected : 'text-neutral-700 hover:bg-neutral-100'} ${year < decadeStart || year > decadeStart + 9 ? 'opacity-40' : ''}`}>{year}</button>
           })}
         </div>
@@ -256,7 +259,7 @@ export function DatePicker<T = Date>({
   const labelStyles = floating
     ? `absolute z-10 transition-all duration-200 pointer-events-none ${isFloating ? `top-0 ${floatingActiveSizeMap[size]} bg-white px-2 -translate-y-1/2 left-4 whitespace-nowrap max-w-[calc(100%_-_2rem)] overflow-hidden text-ellipsis font-normal uppercase tracking-widest leading-none` : `top-1/2 -translate-y-1/2 ${textSizeMap[size]} font-normal ${leftIcon ? 'left-11' : 'left-4'}`} ${error ? 'text-danger-500' : `${isFloating ? (isOpen ? colorMap[color].label : 'text-neutral-500') : 'text-neutral-400'}`}`
     : `block mb-2 ${labelSizeMap[size]} font-normal uppercase tracking-widest ${error ? 'text-danger-500' : 'text-neutral-500'}`
-  const renderedValue = currentValue !== null && adapter.isValid(currentValue) ? adapter.format(currentValue, selectedFormat) : placeholder
+  const renderedValue = currentValue !== null && resolvedAdapter.isValid(currentValue) ? resolvedAdapter.format(currentValue, selectedFormat) : resolvedPlaceholder
   const isHydrated = useIsHydrated()
 
   return (
