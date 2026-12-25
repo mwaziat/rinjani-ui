@@ -1,6 +1,26 @@
 import type { DateAdapter } from './DatePicker.types'
 
 export class NativeDateAdapter implements DateAdapter<Date> {
+  private readonly weekdaysShort: string[]
+  private readonly monthsShort: string[]
+  private readonly monthsFull: string[]
+
+  public constructor(locale = 'en') {
+    const weekdayFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+    const monthShortFormatter = new Intl.DateTimeFormat(locale, { month: 'short' })
+    const monthFullFormatter = new Intl.DateTimeFormat(locale, { month: 'long' })
+
+    this.weekdaysShort = Array.from({ length: 7 }, (_, index) => (
+      weekdayFormatter.format(new Date(2024, 0, 7 + index))
+    ))
+    this.monthsShort = Array.from({ length: 12 }, (_, index) => (
+      monthShortFormatter.format(new Date(2024, index, 1))
+    ))
+    this.monthsFull = Array.from({ length: 12 }, (_, index) => (
+      monthFullFormatter.format(new Date(2024, index, 1))
+    ))
+  }
+
   date(value?: unknown): Date | null {
     if (value === null || value === undefined) {
       return new Date()
@@ -31,18 +51,13 @@ export class NativeDateAdapter implements DateAdapter<Date> {
     const month = value.getMonth() + 1
     const year = value.getFullYear()
     const pad = (number: number): string => number.toString().padStart(2, '0')
-    const monthsShort = this.getMonthsShort()
-    const monthsFull = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ]
 
     return formatString.replace(/YYYY|YY|MMMM|MMM|MM|M|DD|D/g, (token) => {
       switch (token) {
         case 'YYYY': return year.toString()
         case 'YY': return year.toString().slice(-2)
-        case 'MMMM': return monthsFull[value.getMonth()] ?? ''
-        case 'MMM': return monthsShort[value.getMonth()] ?? ''
+        case 'MMMM': return this.monthsFull[value.getMonth()] ?? ''
+        case 'MMM': return this.monthsShort[value.getMonth()] ?? ''
         case 'MM': return pad(month)
         case 'M': return month.toString()
         case 'DD': return pad(date)
@@ -119,8 +134,8 @@ export class NativeDateAdapter implements DateAdapter<Date> {
   getDate(value: Date): number { return value.getDate() }
   getDay(value: Date): number { return value.getDay() }
   getDaysInMonth(value: Date): number { return new Date(value.getFullYear(), value.getMonth() + 1, 0).getDate() }
-  getWeekdaysShort(): string[] { return ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] }
-  getMonthsShort(): string[] { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
+  getWeekdaysShort(): string[] { return this.weekdaysShort }
+  getMonthsShort(): string[] { return this.monthsShort }
   isBefore(first: Date, second: Date): boolean { return first.getTime() < second.getTime() }
   isAfter(first: Date, second: Date): boolean { return first.getTime() > second.getTime() }
 }
