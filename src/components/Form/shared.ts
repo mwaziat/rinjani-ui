@@ -1,5 +1,8 @@
 import React from 'react'
 import type { SelectOption, SelectPrimitiveValue, SelectValue } from './types'
+import { CURRENCY_DEFAULT_LOCALES, resolveCurrencyLocale } from '../../utils/currency'
+
+export { CURRENCY_DEFAULT_LOCALES, resolveCurrencyLocale }
 
 export const useStableInputId = (providedId: string | undefined, prefix: string): string => {
   const generatedId = React.useId().replace(/:/g, '')
@@ -162,8 +165,9 @@ const getCurrencyIntlMeta = (
   locale?: string,
   maxFractionDigitsOverride?: number,
 ): CurrencyIntlMeta | null => {
+  const resolvedLocale = resolveCurrencyLocale(currency, locale)
   try {
-    const defaultFormatter = new Intl.NumberFormat(locale, {
+    const defaultFormatter = new Intl.NumberFormat(resolvedLocale, {
       style: 'currency',
       currency,
     })
@@ -172,7 +176,7 @@ const getCurrencyIntlMeta = (
       ? Math.max(0, Math.min(20, maxFractionDigitsOverride))
       : defaultMaxFraction
 
-    const probeFormatter = new Intl.NumberFormat(locale, {
+    const probeFormatter = new Intl.NumberFormat(resolvedLocale, {
       style: 'currency',
       currency,
       minimumFractionDigits: 1,
@@ -210,7 +214,8 @@ export const parseCurrency = (
   }
 
   const allowNegative = options?.allowNegative ?? true
-  const meta = getCurrencyIntlMeta(currency, locale, options?.maxFractionDigits)
+  const resolvedLocale = resolveCurrencyLocale(currency, locale)
+  const meta = getCurrencyIntlMeta(currency, resolvedLocale, options?.maxFractionDigits)
   if (!meta) {
     const fallback = input.replace(/[^\d.-]/g, '')
     if (!allowNegative) {
@@ -286,12 +291,13 @@ export const formatCurrency = (
     return raw
   }
 
-  const meta = getCurrencyIntlMeta(currency, locale, options?.maxFractionDigits)
+  const resolvedLocale = resolveCurrencyLocale(currency, locale)
+  const meta = getCurrencyIntlMeta(currency, resolvedLocale, options?.maxFractionDigits)
   if (!meta) {
     return raw
   }
 
-  const normalizedRaw = parseCurrency(raw, currency, locale, options)
+  const normalizedRaw = parseCurrency(raw, currency, resolvedLocale, options)
   if (!normalizedRaw) {
     return raw
   }
@@ -305,7 +311,7 @@ export const formatCurrency = (
 
   if (hasTrailingDecimal && meta.maxFractionDigits > 0) {
     try {
-      const intFormatter = new Intl.NumberFormat(locale, {
+      const intFormatter = new Intl.NumberFormat(resolvedLocale, {
         style: 'currency',
         currency,
         minimumFractionDigits: 0,
@@ -329,7 +335,7 @@ export const formatCurrency = (
 
   const fractionDigits = Math.min(fracPart.length, meta.maxFractionDigits)
   try {
-    const formatter = new Intl.NumberFormat(locale, {
+    const formatter = new Intl.NumberFormat(resolvedLocale, {
       style: 'currency',
       currency,
       minimumFractionDigits: fractionDigits,
