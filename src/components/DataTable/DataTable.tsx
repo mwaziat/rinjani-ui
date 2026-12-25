@@ -379,11 +379,12 @@ export function DataTable<T>({
                         const stickyClass = col.sticky
                           ? `sticky z-10 bg-inherit ${col.sticky === 'left' && scrollState.left ? 'shadow-[4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''} ${col.sticky === 'right' && scrollState.right ? 'border-l border-neutral-200/80 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.12)]' : ''}`
                           : ''
+                        const autoWidthClass = colWidth === undefined && !col.className?.includes('whitespace-') ? 'whitespace-nowrap' : ''
                         
                         return (
                           <td 
                             key={colIndex} 
-                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
+                            className={`${currentPadding} ${cellBorderClass} text-neutral-700 ${autoWidthClass} ${stickyClass} ${col.align ? alignClasses[col.align] : ''} ${col.className || ''}`}
                             style={{ width: colWidth, minWidth: colWidth, maxWidth: colWidth, ...stickyStyle }}
                           >
                             {col.cell ? col.cell(row, globalRowIndex) : (cellValue as React.ReactNode)}
