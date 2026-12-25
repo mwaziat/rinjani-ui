@@ -5,6 +5,13 @@ export interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInpu
   /** 
    * Special formatting behavior applied to the input.
    * If "currency", it will automatically format numbers with separators (e.g., 1,000.00).
+   * Currency formatting normalizes input; it does not report business-rule violations.
+   * Application validation must use one acceptance criterion for the complete
+   * proposed value across typing, paste, and full-value replacement, before
+   * normalization. Separate character filters in onKeyDown, onBeforeInput, and
+   * onPaste must not disagree about valid grouping or decimal separators.
+   * onChange receives the normalized value, which may no longer retain evidence
+   * of invalid input. Keep field-specific restrictions and error messages in the app.
    * @default "text"
    */
   format?: 'text' | 'currency'

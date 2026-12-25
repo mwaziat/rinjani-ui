@@ -189,6 +189,16 @@ const getCurrencyIntlMeta = (
   }
 }
 
+/**
+ * Normalizes currency input using the locale and precision options.
+ * This is a permissive parser, not a business-rule validator: normalization
+ * may remove characters or truncate fractions without reporting an error.
+ * Consumers that reject invalid input must validate the complete proposed
+ * value before normalization, using one acceptance criterion across typing,
+ * paste, and full-value replacement. Interpret grouping and decimal separators
+ * consistently with the configured locale instead of rejecting punctuation alone.
+ * Keep field-specific rules and validation messages in the consuming application.
+ */
 export const parseCurrency = (
   input: string,
   currency: string,
