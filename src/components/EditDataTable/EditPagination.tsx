@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronLeftIcon, ChevronRightIcon } from '../Icons'
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '../Icons'
 import type { EditPaginationConfig } from './EditDataTable.types'
 import { sizeClasses, selectSizeClasses, radiusBySize, activeVariants, selectColorMap, iconSizeClasses } from './EditDataTable.styles'
 import { getPageNumbers } from './EditDataTable.utils'
@@ -63,15 +63,19 @@ export const EditPagination = ({ config }: EditPaginationProps) => {
         </div>
         <div className="flex items-center gap-2">
           <span className="whitespace-nowrap">{messages.editDataTable.rowsPerPage}</span>
-          <select
-            value={limit}
-            onChange={handleLimitChange}
-            className={`outline-none focus:ring-2 transition-all text-neutral-700 cursor-pointer ${selectVariantClasses} ${currentRadiusClass} ${selectColorMap[color]} ${selectSizeClasses[size]}`}
-          >
-            {pageSizeOptions.map((opt) => (
-              <option key={opt} value={opt}>{opt}</option>
-            ))}
-          </select>
+          <div className="relative inline-flex items-center">
+            <select
+              value={limit}
+              onChange={handleLimitChange}
+              style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none' }}
+              className={`appearance-none outline-none focus:ring-2 transition-all text-neutral-700 cursor-pointer ${selectVariantClasses} ${currentRadiusClass} ${selectColorMap[color]} ${selectSizeClasses[size]}`}
+            >
+              {pageSizeOptions.map((opt) => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+            <ChevronDownIcon size={currentIconSize} className="pointer-events-none absolute right-2 text-neutral-400" />
+          </div>
         </div>
       </div>
 
