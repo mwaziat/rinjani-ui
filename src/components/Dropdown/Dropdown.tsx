@@ -45,6 +45,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
   classNameList = '',
   id,
   isPill = false,
+  'aria-label': ariaLabel,
 }, ref) => {
   const [isOpen, setIsOpen] = useState(false)
   const [contentPosition, setContentPosition] = useState<DropdownContentPosition>({
@@ -213,6 +214,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(({
         className={`${baseStyles} ${sizes[size]} ${radiusStyle} ${selectedVariant} ${className}`}
         onClick={handleTriggerClick}
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >

@@ -425,7 +425,7 @@ export const AutocompleteMultiple = ({
             </div>
           </div>
 
-          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto overflow-x-hidden scrollbar-thin" style={{ maxHeight: `${Math.max(portalPos.maxHeight - 72, 80)}px` }}>
             {filteredOptions.map((option) => {
               const isSelected = selectedKeys.includes(toOptionKey(option.value))
 
@@ -436,14 +436,14 @@ export const AutocompleteMultiple = ({
                   role="option"
                   aria-selected={isSelected}
                   aria-disabled={option.disabled}
-                  className={`flex ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} items-center justify-between px-4 py-3 text-sm font-normal transition-colors ${isSelected ? colorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
+                  className={`flex ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} items-center justify-between gap-2 px-4 py-3 text-sm font-normal transition-colors ${isSelected ? colorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
                   onMouseDown={(event) => {
                     event.preventDefault()
                     toggleOption(option)
                   }}
                 >
-                  <span>{option.label}</span>
-                  {isSelected && <CheckIcon size={16} />}
+                  <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{option.label}</span>
+                  {isSelected && <CheckIcon size={16} className="shrink-0" />}
                 </div>
               )
             })}

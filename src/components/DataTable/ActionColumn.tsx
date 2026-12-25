@@ -13,6 +13,7 @@ interface ActionColumnProps<T> {
 export function ActionColumn<T>({ config, row }: ActionColumnProps<T>) {
   const { messages } = useRinjaniLocale()
   const {
+    header,
     type = 'inline',
     variant = 'soft',
     color = 'neutral',
@@ -87,6 +88,7 @@ export function ActionColumn<T>({ config, row }: ActionColumnProps<T>) {
       <div className="flex items-center justify-center">
         <Dropdown
           icon={<MoreVerticalIcon size={16} />}
+          aria-label={header || messages.dataTable.actions}
           showArrow={false}
           variant={variant}
           color={color}

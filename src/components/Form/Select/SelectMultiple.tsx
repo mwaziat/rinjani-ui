@@ -271,7 +271,7 @@ export const SelectMultiple = ({
           } as CSSProperties}
           className="overflow-hidden rounded-lg border-1.5 border-neutral-100 bg-white shadow-xl animate-in fade-in zoom-in-95 duration-200"
         >
-          <div ref={optionsRef} role="listbox" className="overflow-y-auto scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
+          <div ref={optionsRef} role="listbox" className="overflow-y-auto overflow-x-hidden scrollbar-thin" style={{ maxHeight: `${portalPos.maxHeight}px` }}>
             {options.map((option) => {
               const isSelected = selectedKeys.includes(toOptionKey(option.value))
 
@@ -282,14 +282,14 @@ export const SelectMultiple = ({
                   role="option"
                   aria-selected={isSelected}
                   aria-disabled={option.disabled}
-                  className={`flex ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} items-center justify-between px-4 py-3 text-sm font-medium transition-colors ${isSelected ? multiColorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
+                  className={`flex ${option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} items-center justify-between gap-2 px-4 py-3 text-sm font-medium transition-colors ${isSelected ? multiColorMap[color].itemSelected : 'text-neutral-700 hover:bg-neutral-50'}`}
                   onMouseDown={(event) => {
                     event.preventDefault()
                     toggleOption(option)
                   }}
                 >
-                  <span>{option.label}</span>
-                  {isSelected && <CheckIcon size={16} />}
+                  <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{option.label}</span>
+                  {isSelected && <CheckIcon size={16} className="shrink-0" />}
                 </div>
               )
             })}

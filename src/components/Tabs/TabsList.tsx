@@ -43,6 +43,39 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ class
     ? `flex flex-col items-stretch ${mainAxisAlign} ${scrollable ? 'overflow-y-auto overflow-x-hidden no-scrollbar' : 'overflow-visible'}`
     : `flex flex-row items-center ${mainAxisAlign} ${scrollable ? 'overflow-x-auto overflow-y-hidden no-scrollbar' : 'overflow-visible'}`
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const nextKey = isVerticalMode ? 'ArrowDown' : 'ArrowRight'
+    const prevKey = isVerticalMode ? 'ArrowUp' : 'ArrowLeft'
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') {
+      return
+    }
+
+    const container = scrollRef.current
+    if (!container) return
+
+    const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'))
+    if (tabs.length === 0) return
+
+    const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement)
+    let nextIndex = 0
+    if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = tabs.length - 1
+    } else if (event.key === nextKey) {
+      nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % tabs.length
+    } else {
+      nextIndex = currentIndex === -1 ? tabs.length - 1 : (currentIndex - 1 + tabs.length) % tabs.length
+    }
+
+    event.preventDefault()
+    const targetTab = tabs[nextIndex]
+    if (targetTab) {
+      targetTab.focus()
+      targetTab.click()
+    }
+  }
+
   return (
     <div ref={ref} className={`relative flex ${isVerticalMode ? 'flex-col' : 'flex-row'} items-center gap-1 ${containerBorderClass} ${className}`}>
       {scrollable && (
@@ -56,7 +89,13 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ class
         </button>
       )}
 
-      <div ref={scrollRef} className={`flex-1 min-w-0 ${isVerticalMode ? 'w-full' : ''} ${listClass}`}>
+      <div
+        ref={scrollRef}
+        role="tablist"
+        aria-orientation={isVerticalMode ? 'vertical' : 'horizontal'}
+        onKeyDown={handleKeyDown}
+        className={`flex-1 min-w-0 ${isVerticalMode ? 'w-full' : ''} ${listClass}`}
+      >
         {children}
       </div>
 

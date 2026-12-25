@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EyeIcon, EyeOffIcon, AlertCircleIcon } from '../../Icons'
 import type { InputFieldProps } from './InputField.types'
 import { colorMap, lineFocus, textSizeMap, labelSizeMap, floatingActiveSizeMap, sizeMap, radiusMap } from './InputField.styles'
-import { formatCurrency, parseCurrency, useStableInputId, iconSizeMap } from '../shared'
+import { formatCurrency, parseCurrency, resolveCurrencyMaxFractionDigits, useStableInputId, iconSizeMap } from '../shared'
 
 type CurrencySelection = {
   formattedValue: string
@@ -93,8 +93,13 @@ export const InputField = ({
 }: InputFieldProps) => {
   const [showPassword, setShowPassword] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const allowNegativeCurrency = props.min === undefined || Number(props.min) < 0
+  const maxFractionDigits = resolveCurrencyMaxFractionDigits(props.step)
+  const currencyOptions = { allowNegative: allowNegativeCurrency, maxFractionDigits }
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? '')
-  const [uncontrolledCurrencyRawValue, setUncontrolledCurrencyRawValue] = useState(() => parseCurrency(String(defaultValue ?? ''), currency ?? '', locale))
+  const [uncontrolledCurrencyRawValue, setUncontrolledCurrencyRawValue] = useState(() =>
+    parseCurrency(String(defaultValue ?? ''), currency ?? '', locale, currencyOptions),
+  )
   const inputRef = useRef<HTMLInputElement>(null)
   const pendingCurrencySelectionRef = useRef<CurrencySelection | null>(null)
   const pendingNumberSelectionRef = useRef<NumberSelection | null>(null)
@@ -103,8 +108,10 @@ export const InputField = ({
   const isNumberMode = type === 'number' && !isCurrencyMode && !isMultiline && !isPassword
   const isControlled = value !== undefined
 
-  const rawCurrencyValue = isControlled ? parseCurrency(String(value ?? ''), currency ?? '', locale) : uncontrolledCurrencyRawValue
-  const displayCurrencyValue = isCurrencyMode && currency ? formatCurrency(rawCurrencyValue, currency, locale) : ''
+  const rawCurrencyValue = isControlled
+    ? parseCurrency(String(value ?? ''), currency ?? '', locale, currencyOptions)
+    : uncontrolledCurrencyRawValue
+  const displayCurrencyValue = isCurrencyMode && currency ? formatCurrency(rawCurrencyValue, currency, locale, currencyOptions) : ''
 
   const currentValue = isControlled ? value : uncontrolledValue
   const hasValue = Boolean((isCurrencyMode ? rawCurrencyValue : currentValue)?.toString().length)
@@ -166,8 +173,8 @@ export const InputField = ({
     }
 
     if (isCurrencyMode && currency && 'value' in event.target) {
-      const rawNextValue = parseCurrency(target.value, currency, locale)
-      const formattedNextValue = formatCurrency(rawNextValue, currency, locale)
+      const rawNextValue = parseCurrency(target.value, currency, locale, currencyOptions)
+      const formattedNextValue = formatCurrency(rawNextValue, currency, locale, currencyOptions)
 
       // Currency formatting inserts prefixes and group separators. Store the
       // selection as a digit index so it can be restored after React writes
@@ -237,7 +244,7 @@ export const InputField = ({
         {isMultiline ? (
           <textarea id={inputId} placeholder={placeholder} rows={rows} className={`${baseInputStyles} py-4 min-h-30 resize-none`} {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} defaultValue={defaultValue as string | number | readonly string[] | undefined} value={value as string | number | readonly string[] | undefined} onChange={handleChange} onFocus={(event) => { setIsFocused(true); (props as React.TextareaHTMLAttributes<HTMLTextAreaElement>).onFocus?.(event) }} onBlur={(event) => { setIsFocused(false); (props as React.TextareaHTMLAttributes<HTMLTextAreaElement>).onBlur?.(event) }} />
         ) : (
-          <input ref={inputRef} id={inputId} type={isCurrencyMode ? 'text' : (isPassword ? (showPassword ? 'text' : 'password') : type)} inputMode={isCurrencyMode ? 'numeric' : inputMode} placeholder={placeholder} className={baseInputStyles} {...inputProps} defaultValue={isCurrencyMode ? undefined : defaultValue} value={isCurrencyMode ? displayCurrencyValue : value} onChange={handleChange} onFocus={(event) => { setIsFocused(true); inputProps.onFocus?.(event) }} onBlur={(event) => { setIsFocused(false); inputProps.onBlur?.(event) }} />
+          <input ref={inputRef} id={inputId} type={isCurrencyMode ? 'text' : (isPassword ? (showPassword ? 'text' : 'password') : type)} inputMode={isCurrencyMode ? (maxFractionDigits === 0 ? 'numeric' : 'decimal') : inputMode} placeholder={placeholder} className={baseInputStyles} {...inputProps} defaultValue={isCurrencyMode ? undefined : defaultValue} value={isCurrencyMode ? displayCurrencyValue : value} onChange={handleChange} onFocus={(event) => { setIsFocused(true); inputProps.onFocus?.(event) }} onBlur={(event) => { setIsFocused(false); inputProps.onBlur?.(event) }} />
         )}
 
         {floating && label && <label htmlFor={inputId} className={labelStyles}>{label} {required && <span className="text-danger-500 ml-0.5">*</span>}</label>}

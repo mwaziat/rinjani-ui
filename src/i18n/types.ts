@@ -48,6 +48,7 @@ export interface RinjaniMessages {
     detail: string
     edit: string
     delete: string
+    actions: string
   }
   editDataTable: {
     searchPlaceholder: string
@@ -73,6 +74,7 @@ export interface RinjaniMessages {
     rowsPerPage: string
     previousPage: string
     nextPage: string
+    actions: string
   }
   tree: {
     title: string

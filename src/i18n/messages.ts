@@ -46,6 +46,7 @@ export const englishMessages: RinjaniMessages = {
     detail: 'Detail',
     edit: 'Edit',
     delete: 'Delete',
+    actions: 'Actions',
   },
   editDataTable: {
     searchPlaceholder: 'Search...',
@@ -71,6 +72,7 @@ export const englishMessages: RinjaniMessages = {
     rowsPerPage: 'Rows per page:',
     previousPage: 'Previous page',
     nextPage: 'Next page',
+    actions: 'Actions',
   },
   tree: {
     title: 'Tree Structure',
@@ -145,6 +147,7 @@ export const indonesianMessages: RinjaniMessages = {
     detail: 'Detail',
     edit: 'Edit',
     delete: 'Hapus',
+    actions: 'Aksi',
   },
   editDataTable: {
     searchPlaceholder: 'Cari...',
@@ -170,6 +173,7 @@ export const indonesianMessages: RinjaniMessages = {
     rowsPerPage: 'Baris per halaman:',
     previousPage: 'Halaman sebelumnya',
     nextPage: 'Halaman berikutnya',
+    actions: 'Aksi',
   },
   tree: {
     title: 'Struktur Tree',

@@ -15,6 +15,7 @@ export function EditActionColumn<T>({ config, rowState, onStateChange }: EditAct
   const { messages } = useRinjaniLocale()
   const [isSaving, setIsSaving] = useState(false)
   const {
+    header,
     type = 'inline',
     variant = 'soft',
     color = 'neutral',
@@ -51,7 +52,8 @@ export function EditActionColumn<T>({ config, rowState, onStateChange }: EditAct
     setIsSaving(true)
     try {
       if (onSave) {
-        await onSave(rowState.edited, rowState.original)
+        const result = await onSave(rowState.edited, rowState.original)
+        if (result === false) return
       }
       onStateChange(prev => ({
         ...prev,
@@ -139,6 +141,7 @@ export function EditActionColumn<T>({ config, rowState, onStateChange }: EditAct
       <div className="flex items-center justify-center">
         <Dropdown
           icon={<MoreVerticalIcon size={16} />}
+          aria-label={header || messages.editDataTable.actions}
           showArrow={false}
           variant={variant}
           color={color}
